@@ -1,4 +1,14 @@
-/**
- * Drizzle schema and append-only event store (SQLite). Lands in milestone 1.
- */
-export {};
+export {
+  defaultDatabasePath,
+  getDatabase,
+  openDatabase,
+  type AppDatabase,
+  type DatabaseHandle,
+} from "./client";
+export {
+  CaseNotFoundError,
+  createEventStore,
+  InvalidEventError,
+  type CreateCaseInput,
+  type EventStore,
+} from "./eventStore";

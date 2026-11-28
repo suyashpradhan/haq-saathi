@@ -38,6 +38,8 @@ RUN apk add --no-cache libc6-compat \
 COPY --from=builder --chown=haq:haq /app/public ./public
 COPY --from=builder --chown=haq:haq /app/.next/standalone ./
 COPY --from=builder --chown=haq:haq /app/.next/static ./.next/static
+# SQL migrations, applied on startup by src/db/client.ts.
+COPY --from=builder --chown=haq:haq /app/drizzle ./drizzle
 # Native module: copy it whole so its .node binary is always present,
 # whatever output tracing decided, then prove it loads.
 COPY --from=builder --chown=haq:haq /app/node_modules/better-sqlite3 ./node_modules/better-sqlite3
