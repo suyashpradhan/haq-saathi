@@ -1,0 +1,112 @@
+# Haq Saathi: architecture and decisions
+
+## 1. What the system does, in one paragraph
+
+A relative speaks about a road accident in their own language. The system turns speech into text, pulls out structured facts with the exact words they came from, stores them as events, and runs a deterministic rules engine that works out which of seven legal entitlements apply, how much money is involved, and which deadlines are running. A planner picks the single most valuable question to ask next. The reply is phrased by an LLM in the user's language, using only numbers the rules engine produced, and spoken back. Witness recordings, a spoken diary, scripts to say at the hospital and police station, and a printable claim pack sit on top of the same case state.
+
+## 2. System diagram
+
+```mermaid
+flowchart TD
+    U[Relative speaks] --> MIC[Browser: MediaRecorder / Web Speech]
+    MIC --> STT[STT provider<br/>Sarvam | Browser | Fixture]
+    STT --> RED[Redaction<br/>Aadhaar, account, card numbers]
+    RED --> EXT[Extractor LLM<br/>facts + quotes + confidence]
+    EXT --> ES[(Event store<br/>SQLite, append-only)]
+    ES --> RDC[Reducer<br/>events -> CaseState]
+    RDC --> RULES[Rules engine<br/>7 entitlements, clocks,<br/>missing facts]
+    RULES --> PLAN[Planner<br/>value of information]
+    PLAN --> REPLY[Reply LLM<br/>phrasing only,<br/>locked numbers]
+    REPLY --> TTS[TTS provider<br/>Sarvam | Browser | Fixture]
+    TTS --> UI[UI: Abhi / Haq / Gawah / Kagaz]
+    RULES --> UI
+    W[Witness speaks] --> WIT[Witness pipeline<br/>transcript, translation,<br/>vehicle facts, SHA-256]
+    WIT --> ES
+    RULES --> DOCS[Claim pack templates<br/>Form I, PMSBY, CPA letter,<br/>legal aid summary]
+    ES --> DOCS
+```
+
+## 3. Components
+
+| Component | Responsibility | Pure? |
+|---|---|---|
+| STT provider | Audio to text + detected language | No (I/O) |
+| Redaction | Mask sensitive numbers before any LLM call | Yes |
+| Extractor | Utterance + case state -> fact patches with quote, confidence, contradiction flag | No (LLM) |
+| Event store | Append-only events per case in SQLite | No (DB) |
+| Reducer | Events -> CaseState, marks conflicts | Yes |
+| Rules engine | CaseState + now -> entitlements, clocks, missing facts | Yes |
+| Planner | Pick one next question by value of information | Yes |
+| Reply composer | Phrase acknowledgement + urgent action + question in user language | No (LLM), with templated fallback |
+| TTS provider | Text to audio | No (I/O) |
+| Witness pipeline | Bystander audio -> transcript, translation, vehicle facts, hash | No (LLM) |
+| Script adapter | Fixed legal templates -> user language + English | No (LLM), template is the source |
+| Claim pack | Deterministic HTML templates filled from CaseState and rules output | Yes |
+
+## 4. Data model
+
+- **Case**: id, createdAt, preferredLanguage.
+- **Event** (append-only): id, caseId, type, payload (JSON, Zod-validated per type), createdAt.
+  Types: CaseCreated, TurnRecorded, FactsPatched, FactConfirmed, FactRejected, WitnessRecorded, DiaryNoted, DocumentGenerated.
+- **Fact** (inside CaseState): key, value, confidence, status (heard | confirmed | conflicting), source (user | witness | diary), sourceTurnId, sourceQuote, updatedAt.
+- **Evaluation** (computed, never stored as truth): entitlements[], clocks[], missingFacts[].
+
+## 5. Key decisions and why
+
+| # | Decision | Why | Alternatives considered | Trade-off accepted |
+|---|---|---|---|---|
+| D1 | **LLM extracts and phrases; rules decide money and deadlines** | Money and legal deadlines must be exact, explainable, and testable. LLMs can hallucinate a scheme or a number, and in this domain a wrong number hurts a family | Let the LLM reason over scheme text (RAG) | Adding a new scheme needs code + data, not just a document. Worth it for correctness |
+| D2 | **Every fact keeps its source quote and confidence** | The family and a legal aid volunteer must see why the app believes something. Low-confidence money facts get confirmed by voice | Store only final values | Slightly bigger state and UI; much higher trust |
+| D3 | **Planner asks one question at a time, chosen by value of information** | A scared person cannot handle a form. The question that unlocks or rules out the most money, or protects the most urgent deadline, goes first | Fixed questionnaire order; free chat | Needs scoring logic and tests; conversation feels much shorter |
+| D4 | **Append-only event log, state derived by a reducer** | Audit trail for claims, easy undo of wrong facts, deterministic replay for demo mode and tests | Mutable case row | More code up front; replay and debugging become trivial |
+| D5 | **Provider interfaces with real, browser, and fixture implementations** | The app must start with no keys (hackathon rule), survive a provider outage, and avoid lock-in if a service gets expensive | Call one vendor directly | A little abstraction; we can switch STT/LLM/TTS with one env var |
+| D6 | **Sarvam for Indian speech, browser speech as fallback** | Users mix Hindi, English and Kannada mid-sentence; Indian-language speech models handle this better than generic ones. Browser speech keeps the app working at zero cost | Whisper only; browser only | One more vendor; fallback quality is lower but never zero |
+| D7 | **Keyless demo mode replays a real case through the same pipeline** | Evaluators run `docker-compose up` without keys. They should see the real product, not a "key not set" screen | Static screenshots or a separate mock UI | Fixtures to maintain; the demo stays honest because it runs the same code after the provider boundary |
+| D8 | **Witness audio is hashed and timestamped, never edited** | Courts and insurers are fighting fraud (Supreme Court ordered state SITs in Aug 2026). Our records must be trustworthy and we must never help fabricate | Store transcript only | Stores audio bytes; small privacy cost, handled by local storage and consent copy |
+| D9 | **Claim pack is template-generated, not LLM-written** | Government forms have fixed fields; templates guarantee every number matches the rules engine | Ask the LLM to draft letters | Less flexible wording; zero risk of invented amounts |
+| D10 | **Redact Aadhaar, account and card numbers before any LLM call** | People read numbers aloud when stressed. Those should never leave the device unmasked | Trust the provider | Masked numbers must be re-entered in printed forms by hand, which is correct anyway |
+| D11 | **SQLite in one Docker service** | One command to run, nothing to configure, survives restarts via a volume | Postgres + separate services | Not built for multi-region scale; irrelevant for this stage |
+| D12 | **Mobile-first, voice-first UI with 4 tabs and one mic** | The user is non-tech-savvy and under stress. Everything must be doable by talking and listening, with big targets and plain words | Dashboard-style desktop UI | Less information density; judges on laptops see a centred phone layout |
+| D13 | **Plain-language names first, legal names second** | "Muft ilaaj ₹1.5 lakh tak" is understood instantly; "PM-RAHAT u/s 162" is not | Legal names only | Need to maintain two names per rule |
+| D14 | **Status model: Pakka / Ho sakta hai / Lagu nahi, always with a reason** | Honest about uncertainty (e.g. permanent disability not known yet) without hiding possible money | Binary eligible/not eligible | Slightly more UI; avoids false promises |
+| D15 | **Rules carry source + lastVerified date** | Laws here are moving (interim relief scheme pending Gazette, 6-month tribunal limit stayed). Users and reviewers can see how fresh a rule is | Undated rules | A review process is needed before each release |
+
+## 6. The turn, step by step
+
+1. Browser records audio (auto-stops after 2.5s silence) and sends it with the case id.
+2. STT returns text and language. Empty text -> friendly retry.
+3. Redaction masks sensitive numbers.
+4. Extractor returns fact patches; Zod validates; one retry on failure; on second failure we keep the transcript and ask the user to repeat in simpler words.
+5. Events appended: TurnRecorded, FactsPatched.
+6. Reducer rebuilds CaseState; contradictions become `conflicting`.
+7. Rules evaluate entitlements, clocks, missing facts at the current time.
+8. Planner picks one question (confirmation of a low-confidence money fact first, then highest value-of-information fact).
+9. Reply composer phrases the response with locked numbers; templated fallback if the LLM fails.
+10. TTS speaks; UI updates cards, clocks, and the urgent action.
+
+Latency target: under 4 seconds per turn in live mode.
+
+## 7. Failure modes and what the user sees
+
+| Failure | Behaviour |
+|---|---|
+| No API keys | Demo voice chip; demo case and browser speech still work |
+| STT error or empty text | "Kuch sunai nahi diya, phir se boliye" + typing fallback |
+| LLM invalid JSON twice | Keep transcript, templated reply, ask a simpler question |
+| LLM down | Fixture/templated replies; rules and clocks still work |
+| TTS down | Browser speechSynthesis |
+| Mic permission denied | Short visual explainer + typing fallback |
+| Rule uncertain in law | Status "Ho sakta hai, verify" with source and date |
+
+## 8. Security and privacy
+
+- Sensitive numbers redacted before LLM calls.
+- Case data stored locally in SQLite inside the container volume; no third-party analytics on case content.
+- Audio sent only to the configured STT provider; witness audio stored with hash.
+- Clear disclaimer: information, not legal advice; NALSA 15100 for free legal aid.
+
+## 9. Testing
+
+- Unit tests: rules (every entitlement and status path, time boundaries), reducer, planner, redaction.
+- Golden-case evals: the Ramesh demo case end to end in fixture mode; expected facts and entitlements asserted.
+- Manual: fresh clone + `docker-compose up` with no env before submission.

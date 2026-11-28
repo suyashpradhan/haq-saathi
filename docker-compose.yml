@@ -1,0 +1,18 @@
+services:
+  app:
+    build: .
+    image: haq-saathi:latest
+    ports:
+      - "3000:3000"
+    environment:
+      # All optional. With none set the app runs in keyless demo mode.
+      LLM_PROVIDER: ${LLM_PROVIDER:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      SARVAM_API_KEY: ${SARVAM_API_KEY:-}
+    volumes:
+      - haq-data:/data
+    restart: unless-stopped
+
+volumes:
+  haq-data:
