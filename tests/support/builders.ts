@@ -31,7 +31,7 @@ export function patch(
 let turnCounter = 0;
 
 export function created(at = T0): DomainEvent {
-  return { type: "CaseCreated", at, payload: { isDemo: false } };
+  return { type: "CaseCreated", at, payload: { isDemo: false, clockOffsetMs: 0 } };
 }
 
 export function patched(

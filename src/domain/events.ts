@@ -5,6 +5,10 @@ import { Language } from "./language";
 const IsoDateTime = z.iso.datetime({ offset: true });
 const Id = z.string().min(1).max(100);
 
+/** How a user turn arrived: spoken, typed, a Haan/Nahi tap, or replayed from the demo. */
+export const INPUT_MODES = ["voice", "text", "tap", "demo"] as const;
+export type InputMode = (typeof INPUT_MODES)[number];
+
 /** One fact claimed in one utterance, with the exact words it came from. */
 export const FactPatch = z
   .object({
@@ -37,6 +41,8 @@ const CaseCreated = z.object({
   payload: z.object({
     preferredLanguage: Language.optional(),
     isDemo: z.boolean().default(false),
+    /** Demo cases run on story time: case time = real time + this offset. */
+    clockOffsetMs: z.number().int().default(0),
   }),
 });
 
@@ -49,7 +55,7 @@ const TurnRecorded = z.object({
     /** Already redacted: sensitive numbers never reach the event log unmasked. */
     text: z.string().max(5000),
     language: Language,
-    inputMode: z.enum(["voice", "text", "demo"]).optional(),
+    inputMode: z.enum(INPUT_MODES).optional(),
     /** On saathi turns: the one question this turn asked. */
     askedFactKey: FactKey.optional(),
     isConfirmation: z.boolean().optional(),

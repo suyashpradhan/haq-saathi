@@ -25,6 +25,7 @@ export type CreateCaseInput = {
   at: string;
   isDemo?: boolean;
   preferredLanguage?: Language;
+  clockOffsetMs?: number;
 };
 
 export type EventStore = {
@@ -77,6 +78,7 @@ export function createEventStore(db: AppDatabase, now: () => Date = () => new Da
         at: input.at,
         payload: {
           isDemo: input.isDemo ?? false,
+          clockOffsetMs: input.clockOffsetMs ?? 0,
           ...(input.preferredLanguage ? { preferredLanguage: input.preferredLanguage } : {}),
         },
       });

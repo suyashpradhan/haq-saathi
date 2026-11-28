@@ -41,6 +41,8 @@ export type CaseState = {
   caseId: string;
   createdAt: string | null;
   isDemo: boolean;
+  /** Case time = real time + this offset. Non-zero only for demo cases. */
+  clockOffsetMs: number;
   /** Language to reply in: the stated preference, else the language last spoken. */
   preferredLanguage: Language | null;
   facts: FactMap;
@@ -60,6 +62,7 @@ export function emptyCaseState(caseId: string): CaseState {
     caseId,
     createdAt: null,
     isDemo: false,
+    clockOffsetMs: 0,
     preferredLanguage: null,
     facts: {},
     saidUnknown: {},
@@ -80,6 +83,7 @@ export const CaseStateSchema = z.object({
   caseId: z.string().min(1),
   createdAt: IsoDateTime.nullable(),
   isDemo: z.boolean(),
+  clockOffsetMs: z.number().int(),
   preferredLanguage: Language.nullable(),
   facts: z.partialRecord(FactKey, FactSchema),
   saidUnknown: z.partialRecord(FactKey, IsoDateTime),
@@ -107,3 +111,8 @@ export const CaseStateSchema = z.object({
   eventCount: z.number().int().nonnegative(),
   updatedAt: IsoDateTime.nullable(),
 });
+
+/** The case's own "now": real time, shifted onto story time for demo cases. */
+export function caseNow(state: Pick<CaseState, "clockOffsetMs">, realNow: Date): Date {
+  return new Date(realNow.getTime() + state.clockOffsetMs);
+}

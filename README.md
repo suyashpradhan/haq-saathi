@@ -31,6 +31,7 @@ cp .env.example .env
 | `LLM_PROVIDER` | `anthropic`, `openai` or `fixture`. Defaults to `fixture` when no key is set |
 | `ANTHROPIC_API_KEY` | Live fact extraction and replies with Claude |
 | `OPENAI_API_KEY` | Live fact extraction and replies with OpenAI |
+| `ANTHROPIC_MODEL`, `OPENAI_MODEL` | Optional model overrides (defaults: `claude-opus-5-5`, `gpt-5-mini`) |
 | `SARVAM_API_KEY` | Sarvam AI speech-to-text and text-to-speech for Indian languages |
 
 `docker-compose` reads `.env` automatically. A missing key never crashes the app; it falls back and shows a small "Demo voice" chip.
@@ -58,6 +59,21 @@ npm run check
 - The LLM only extracts facts from speech and phrases replies. **Money, eligibility and deadlines come only from the deterministic rules engine** in `src/rules`.
 - Every fact keeps the exact words it came from and a confidence score. Low-confidence facts that change money are confirmed by voice (Haan / Nahi).
 - Every turn is an event in an append-only log; the case state is derived from it.
+- The demo case runs on its own story clock (02:40 IST, about three hours after the accident), so the countdowns read the same whenever it is opened.
+
+## API
+
+All inputs and outputs are validated with Zod.
+
+| Route | What it does |
+|---|---|
+| `POST /api/cases` | Start a case (`{"demo": true}` for the Ramesh demo). Returns the greeting and its voice |
+| `GET /api/cases/:id` | Case state, entitlements, clocks and the next question |
+| `POST /api/turn` | One turn: text (JSON) or audio (multipart) → facts, rules, next question, reply, voice |
+| `POST /api/confirm` | A Haan / Nahi tap on a fact |
+| `POST /api/transcribe` | Audio → transcript only |
+| `POST /api/tts`, `GET /api/tts?id=` | Text → voice (audio, or a marker to use the browser's voice) |
+| `GET /api/status` | Which providers are active, for the "Demo voice" / "Live voice" chip |
 
 ## Docs
 

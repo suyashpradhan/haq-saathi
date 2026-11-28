@@ -1,4 +1,4 @@
-/**
- * Text-to-speech providers: Sarvam, browser speechSynthesis marker, fixture. Lands in milestone 2.
- */
-export {};
+/** Text-to-speech providers: Sarvam, browser speechSynthesis marker, fixture. */
+export * from "./types";
+export { BrowserTTS, FixtureTTS } from "./browser";
+export { SarvamTTS } from "./sarvam";

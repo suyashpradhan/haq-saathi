@@ -29,6 +29,7 @@ function applyByType(state: CaseState, event: DomainEvent): CaseState {
         ...state,
         createdAt: state.createdAt ?? event.at,
         isDemo: event.payload.isDemo,
+        clockOffsetMs: event.payload.clockOffsetMs,
         preferredLanguage: state.preferredLanguage ?? event.payload.preferredLanguage ?? null,
       };
     case "TurnRecorded":

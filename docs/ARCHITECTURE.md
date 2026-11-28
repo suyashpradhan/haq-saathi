@@ -70,6 +70,10 @@ flowchart TD
 | D13 | **Plain-language names first, legal names second** | "Muft ilaaj ₹1.5 lakh tak" is understood instantly; "PM-RAHAT u/s 162" is not | Legal names only | Need to maintain two names per rule |
 | D14 | **Status model: Pakka / Ho sakta hai / Lagu nahi, always with a reason** | Honest about uncertainty (e.g. permanent disability not known yet) without hiding possible money | Binary eligible/not eligible | Slightly more UI; avoids false promises |
 | D15 | **Rules carry source + lastVerified date** | Laws here are moving (interim relief scheme pending Gazette, 6-month tribunal limit stayed). Users and reviewers can see how fresh a rule is | Undated rules | A review process is needed before each release |
+| D16 | **The LLM returns JSON from the prompt; Zod validates it, with one retry carrying the error** | Works the same across Anthropic, OpenAI and fixtures; fact values differ in type per key, which a single strict API schema handles poorly | Provider-enforced structured outputs | One extra round trip on a bad answer; after that the turn degrades to a templated reply |
+| D17 | **Replies are checked: every number must come from the rules output, and spoken replies stay short** | The reply LLM phrases, it never adds a figure. A reply with a number we did not give it is replaced by a fixed template | Trust the prompt alone | An occasional good LLM reply is thrown away for a plainer template |
+| D18 | **A quote the extractor returns that is not in the transcript caps that fact's confidence at 0.6** | Provenance must be real; an ungrounded fact is kept but must be confirmed by Haan / Nahi before it can make money Pakka | Drop the fact | One more confirmation question in rare cases |
+| D19 | **Demo cases always use fixture LLM and STT, and run on a story clock** | The demo must play the same way with or without keys, and its countdowns must not depend on when a judge opens it | Use live providers when keys exist | Live mode is shown with a new case, not the demo |
 
 ## 6. The turn, step by step
 
