@@ -9,11 +9,14 @@ describe("readProviderConfig", () => {
   });
 
   it("picks Anthropic first, then OpenAI, by which key is set", () => {
-    expect(readProviderConfig({ ANTHROPIC_API_KEY: "a", OPENAI_API_KEY: "o" }).llm).toBe("anthropic");
-    expect(readProviderConfig({ OPENAI_API_KEY: "o" }).llm).toBe("openai");
-    expect(readProviderConfig({ LLM_PROVIDER: "openai", ANTHROPIC_API_KEY: "a", OPENAI_API_KEY: "o" }).llm).toBe(
-      "openai",
+    expect(readProviderConfig({ ANTHROPIC_API_KEY: "a", OPENAI_API_KEY: "o" }).llm).toBe(
+      "anthropic",
     );
+    expect(readProviderConfig({ OPENAI_API_KEY: "o" }).llm).toBe("openai");
+    expect(
+      readProviderConfig({ LLM_PROVIDER: "openai", ANTHROPIC_API_KEY: "a", OPENAI_API_KEY: "o" })
+        .llm,
+    ).toBe("openai");
   });
 
   it("falls back, with a note, when the requested provider has no key", () => {
@@ -28,7 +31,15 @@ describe("readProviderConfig", () => {
 
   it("shows the live voice chip with a Sarvam key; a demo case never uses live models", () => {
     const config = readProviderConfig({ SARVAM_API_KEY: "s", ANTHROPIC_API_KEY: "a" });
-    expect(providerStatus(config)).toMatchObject({ voice: "live", llm: "anthropic", stt: "sarvam" });
-    expect(providerStatus(config, { demo: true })).toMatchObject({ voice: "live", llm: "fixture", stt: "fixture" });
+    expect(providerStatus(config)).toMatchObject({
+      voice: "live",
+      llm: "anthropic",
+      stt: "sarvam",
+    });
+    expect(providerStatus(config, { demo: true })).toMatchObject({
+      voice: "live",
+      llm: "fixture",
+      stt: "fixture",
+    });
   });
 });

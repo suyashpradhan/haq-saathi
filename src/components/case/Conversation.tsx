@@ -1,0 +1,109 @@
+"use client";
+
+import type { Turn } from "@/domain/caseState";
+import type { Language } from "@/domain/language";
+import type { Messages } from "@/i18n";
+import type { TtsSource } from "../client/api";
+import { SpeakButton } from "../ui/SpeakButton";
+
+type ConversationProps = {
+  greeting: { text: string; language: Language };
+  turns: Turn[];
+  voices: Record<string, TtsSource>;
+  pendingText: string | null;
+  thinking: boolean;
+  m: Messages;
+};
+
+function Bubble({
+  id,
+  role,
+  text,
+  language,
+  voice,
+  m,
+}: {
+  id: string;
+  role: "user" | "saathi";
+  text: string;
+  language: Language;
+  voice?: TtsSource;
+  m: Messages;
+}) {
+  const mine = role === "user";
+  return (
+    <li className={`animate-rise flex ${mine ? "justify-end" : "justify-start"}`}>
+      <div
+        className={`flex max-w-[88%] items-start gap-2 rounded-3xl px-4 py-3 ${
+          mine ? "bg-primary rounded-br-md text-white" : "bg-surface shadow-card rounded-bl-md"
+        }`}
+      >
+        <div className="min-w-0 flex-1">
+          <p className={`text-sm font-semibold ${mine ? "text-white/80" : "text-primary"}`}>
+            {mine ? m.you : m.saathi}
+          </p>
+          <p
+            className="mt-0.5 text-lg leading-relaxed break-words"
+            lang={language === "kn" ? "kn" : undefined}
+          >
+            {text}
+          </p>
+        </div>
+        <SpeakButton
+          id={`turn:${id}`}
+          text={text}
+          language={language}
+          {...(voice ? { source: voice } : {})}
+          label={m.listen}
+          stopLabel={m.stop}
+          tone={mine ? "onDark" : "plain"}
+        />
+      </div>
+    </li>
+  );
+}
+
+/** The talk so far, as large bubbles; every line can be played again. */
+export function Conversation({
+  greeting,
+  turns,
+  voices,
+  pendingText,
+  thinking,
+  m,
+}: ConversationProps) {
+  return (
+    <ol className="flex flex-col gap-3" aria-label={m.saathi}>
+      <Bubble id="greeting" role="saathi" text={greeting.text} language={greeting.language} m={m} />
+      {turns.map((t) => (
+        <Bubble
+          key={t.turnId}
+          id={t.turnId}
+          role={t.role}
+          text={t.text}
+          language={t.language}
+          {...(voices[t.turnId] ? { voice: voices[t.turnId] } : {})}
+          m={m}
+        />
+      ))}
+      {pendingText ? (
+        <li className="flex justify-end">
+          <p className="bg-primary/80 max-w-[88%] rounded-3xl rounded-br-md px-4 py-3 text-lg text-white">
+            {pendingText}
+          </p>
+        </li>
+      ) : null}
+      {thinking ? (
+        <li className="flex justify-start" aria-live="polite">
+          <div className="bg-surface shadow-card w-3/4 rounded-3xl rounded-bl-md px-4 py-4">
+            <p className="text-primary text-base font-semibold">{m.thinking}</p>
+            <div aria-hidden="true" className="mt-2 space-y-2">
+              <div className="bg-line animate-shimmer h-4 rounded-full" />
+              <div className="bg-line animate-shimmer h-4 w-2/3 rounded-full [animation-delay:200ms]" />
+            </div>
+          </div>
+        </li>
+      ) : null}
+    </ol>
+  );
+}

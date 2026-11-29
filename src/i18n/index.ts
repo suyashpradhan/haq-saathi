@@ -8,8 +8,8 @@ export const DEFAULT_UI_LANGUAGE: UiLanguage = "hi";
 
 export const messages: Record<UiLanguage, Messages> = { hi, en };
 
-export function t(lang: UiLanguage, key: MessageKey): string {
-  return messages[lang][key];
+export function t(lang: UiLanguage, key: MessageKey, vars: Record<string, string> = {}): string {
+  return messages[lang][key].replace(/\{(\w+)\}/g, (_, name: string) => vars[name] ?? `{${name}}`);
 }
 
 export type { MessageKey, Messages };

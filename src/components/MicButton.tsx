@@ -1,51 +1,78 @@
+"use client";
+
+import { MicIcon, PlayIcon, StopIcon } from "./ui/icons";
+
+export type MicState = "idle" | "starting" | "listening" | "thinking";
+
 type MicButtonProps = {
   label: string;
-  hint: string;
+  state?: MicState;
+  size?: "hero" | "dock";
+  /** Demo cases play the next bundled line instead of recording. */
+  variant?: "mic" | "play";
+  onPress?: () => void;
   disabled?: boolean;
-  disabledReason?: string;
+  describedBy?: string;
 };
 
 /** The one primary action: a giant round mic (CLAUDE.md section 9, at least 120px). */
-export function MicButton({ label, hint, disabled = false, disabledReason }: MicButtonProps) {
+export function MicButton({
+  label,
+  state = "idle",
+  size = "hero",
+  variant = "mic",
+  onPress,
+  disabled = false,
+  describedBy,
+}: MicButtonProps) {
+  const listening = state === "listening";
+  const busy = state === "thinking" || state === "starting";
+  const dims = size === "hero" ? "size-40" : "size-[5.5rem]";
+  const icon = size === "hero" ? "size-16" : "size-10";
   return (
-    <div className="flex flex-col items-center gap-5">
+    <span className={`relative inline-flex ${dims}`}>
+      {listening ? (
+        <>
+          <span
+            aria-hidden="true"
+            className="bg-primary/25 animate-mic-ring absolute inset-0 rounded-full"
+          />
+          <span
+            aria-hidden="true"
+            className="bg-primary/15 animate-mic-ring absolute inset-0 rounded-full [animation-delay:600ms]"
+          />
+        </>
+      ) : null}
       <button
         type="button"
-        disabled={disabled}
+        onClick={onPress}
+        disabled={disabled || state === "thinking"}
         aria-label={label}
-        aria-describedby={disabledReason ? "mic-disabled-reason" : undefined}
-        className="bg-primary text-surface shadow-card enabled:hover:bg-primary-strong flex size-40 items-center justify-center rounded-full transition-transform duration-150 enabled:active:scale-95 disabled:cursor-not-allowed disabled:opacity-90"
+        aria-pressed={variant === "mic" ? listening : undefined}
+        aria-busy={busy || undefined}
+        aria-describedby={describedBy}
+        className={`${dims} shadow-mic relative flex items-center justify-center rounded-full text-white transition-[transform,background-color] duration-150 ease-out select-none enabled:active:scale-[0.94] disabled:cursor-default ${
+          listening ? "bg-urgent" : "bg-primary enabled:hover:bg-primary-strong"
+        } ${busy ? "opacity-90" : ""}`}
       >
-        <MicIcon />
+        {busy ? (
+          <span aria-hidden="true" className="flex gap-1.5">
+            {[0, 1, 2].map((i) => (
+              <span
+                key={i}
+                className="animate-thinking size-3 rounded-full bg-white"
+                style={{ animationDelay: `${i * 160}ms` }}
+              />
+            ))}
+          </span>
+        ) : listening ? (
+          <StopIcon className={icon} />
+        ) : variant === "play" ? (
+          <PlayIcon className={icon} />
+        ) : (
+          <MicIcon className={icon} />
+        )}
       </button>
-      <div className="text-center">
-        <p className="text-[1.75rem] leading-tight font-semibold">{label}</p>
-        <p className="text-ink-soft mt-1 text-lg">{hint}</p>
-        {disabledReason ? (
-          <p id="mic-disabled-reason" className="text-ink-soft mt-3 text-base">
-            {disabledReason}
-          </p>
-        ) : null}
-      </div>
-    </div>
-  );
-}
-
-function MicIcon() {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 24 24"
-      className="size-16"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.8}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <rect x="9" y="3" width="6" height="11" rx="3" />
-      <path d="M5.5 11a6.5 6.5 0 0 0 13 0" />
-      <path d="M12 17.5V21" />
-    </svg>
+    </span>
   );
 }

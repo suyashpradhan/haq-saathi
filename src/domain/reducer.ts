@@ -59,6 +59,7 @@ function applyTurn(state: CaseState, event: EventOf<"TurnRecorded">): CaseState 
     at: event.at,
     ...(p.askedFactKey ? { askedFactKey: p.askedFactKey } : {}),
     ...(p.isConfirmation !== undefined ? { isConfirmation: p.isConfirmation } : {}),
+    ...(p.inputMode ? { inputMode: p.inputMode } : {}),
   };
   const pendingQuestion =
     p.role === "saathi"

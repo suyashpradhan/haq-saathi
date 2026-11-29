@@ -47,3 +47,15 @@ describe("Haan / Nahi taps", () => {
     expect(r).toMatchObject({ ok: false, reason: "not_yes_no" });
   });
 });
+
+describe("demo pacing", () => {
+  it("a tap between demo turns does not skip the next bundled line", async () => {
+    const env = keylessDeps();
+    const { caseId } = await createCase(env.deps, { demo: { storyStart: new Date() } });
+    await runTurn(env.deps, { caseId, inputMode: "demo" });
+    await runConfirm(env.deps, { caseId, factKey: "victimName", answer: "yes" });
+    const second = await runTurn(env.deps, { caseId, inputMode: "demo" });
+    expect(second.ok && second.transcript.text).toMatch(/^Nahi, abhi FIR nahi hui/);
+    env.close();
+  });
+});

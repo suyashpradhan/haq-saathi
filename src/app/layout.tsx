@@ -33,7 +33,9 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
     <html lang="hi" className={`${inter.variable} ${devanagari.variable} h-full antialiased`}>
       <body className="min-h-full">
         {/* Same phone-width layout on every screen size, centred on desktop. */}
-        <div className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col">{children}</div>
+        <div className="border-line mx-auto flex min-h-dvh w-full max-w-[480px] flex-col min-[481px]:border-x">
+          {children}
+        </div>
       </body>
     </html>
   );

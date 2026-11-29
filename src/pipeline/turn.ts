@@ -33,6 +33,8 @@ export async function runTurn(deps: PipelineDeps, input: TurnInput): Promise<Tur
   const now = caseNow(before, deps.realNow());
   const providers = providersFor(deps, before);
   const userTurns = before.turns.filter((t) => t.role === "user").length;
+  // Taps and typed lines in a demo do not use up the bundled story's next line.
+  const demoTurns = before.turns.filter((t) => t.inputMode === "demo").length;
 
   let heard: { text: string; language: Language; fixtureId?: string };
   const typed = input.text?.trim();
@@ -41,7 +43,7 @@ export async function runTurn(deps: PipelineDeps, input: TurnInput): Promise<Tur
   } else {
     const stt = await providers.stt.transcribe(input.audio ?? null, {
       ...(input.language ? { language: input.language } : {}),
-      ...(before.isDemo ? { fixtureKey: `turn:${userTurns}` } : {}),
+      ...(before.isDemo ? { fixtureKey: `turn:${demoTurns}` } : {}),
     });
     if (!stt.ok) {
       return {

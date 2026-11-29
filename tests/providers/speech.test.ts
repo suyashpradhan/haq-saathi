@@ -11,7 +11,11 @@ describe("SarvamSTT", () => {
     const fakeFetch: typeof fetch = (_url, init) => {
       form = init?.body as FormData;
       return Promise.resolve(
-        Response.json({ transcript: "Mere husband ka accident ho gaya", language_code: "hi-IN", language_probability: 0.93 }),
+        Response.json({
+          transcript: "Mere husband ka accident ho gaya",
+          language_code: "hi-IN",
+          language_probability: 0.93,
+        }),
       );
     };
     const result = await new SarvamSTT("key", fakeFetch).transcribe(audio, {});

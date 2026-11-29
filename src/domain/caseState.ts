@@ -1,6 +1,6 @@
 import { z } from "zod";
 import type { WitnessVehicle } from "./events";
-import { DOCUMENT_KINDS } from "./events";
+import { DOCUMENT_KINDS, INPUT_MODES, type InputMode } from "./events";
 import { FactKey, FactSchema, type FactMap } from "./facts";
 import { Language } from "./language";
 
@@ -12,6 +12,7 @@ export type Turn = {
   at: string;
   askedFactKey?: FactKey;
   isConfirmation?: boolean;
+  inputMode?: InputMode;
 };
 
 export type PendingQuestion = { factKey: FactKey; isConfirmation: boolean; turnId: string };
@@ -96,6 +97,7 @@ export const CaseStateSchema = z.object({
       at: IsoDateTime,
       askedFactKey: FactKey.optional(),
       isConfirmation: z.boolean().optional(),
+      inputMode: z.enum(INPUT_MODES).optional(),
     }),
   ),
   pendingQuestion: z

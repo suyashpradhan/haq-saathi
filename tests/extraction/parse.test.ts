@@ -6,17 +6,34 @@ import { WitnessOutput } from "@/extraction/schema";
 const utterance = "Raat ko 9:40 ke aas paas Hosur Road pe ek safed truck ne maara";
 
 function output(facts: unknown[], userSaidUnknown: string[] = []) {
-  return ExtractorOutput.parse({ facts, userSaidUnknown, language: "hinglish", distressLevel: "low" });
+  return ExtractorOutput.parse({
+    facts,
+    userSaidUnknown,
+    language: "hinglish",
+    distressLevel: "low",
+  });
 }
 
 describe("toFactPatches", () => {
   it("keeps grounded facts as they are", () => {
     const { patches } = toFactPatches(
-      output([{ key: "offendingVehicleDescription", value: "white truck", confidence: 0.85, quote: "ek safed truck ne maara" }]),
+      output([
+        {
+          key: "offendingVehicleDescription",
+          value: "white truck",
+          confidence: 0.85,
+          quote: "ek safed truck ne maara",
+        },
+      ]),
       utterance,
     );
     expect(patches).toEqual([
-      { key: "offendingVehicleDescription", value: "white truck", confidence: 0.85, quote: "ek safed truck ne maara" },
+      {
+        key: "offendingVehicleDescription",
+        value: "white truck",
+        confidence: 0.85,
+        quote: "ek safed truck ne maara",
+      },
     ]);
   });
 
@@ -30,7 +47,9 @@ describe("toFactPatches", () => {
 
   it("drops values that break the per-key schema instead of repairing them", () => {
     const { patches, dropped } = toFactPatches(
-      output([{ key: "injurySeverity", value: "very bad", confidence: 0.9, quote: "Hosur Road pe" }]),
+      output([
+        { key: "injurySeverity", value: "very bad", confidence: 0.9, quote: "Hosur Road pe" },
+      ]),
       utterance,
     );
     expect(patches).toEqual([]);
@@ -39,7 +58,10 @@ describe("toFactPatches", () => {
 
   it("never stores a fact the user said they do not know", () => {
     const { patches } = toFactPatches(
-      output([{ key: "pmsbyDebitSeen", value: false, confidence: 0.5, quote: "Hosur Road pe" }], ["pmsbyDebitSeen"]),
+      output(
+        [{ key: "pmsbyDebitSeen", value: false, confidence: 0.5, quote: "Hosur Road pe" }],
+        ["pmsbyDebitSeen"],
+      ),
       utterance,
     );
     expect(patches).toEqual([]);
@@ -49,7 +71,12 @@ describe("toFactPatches", () => {
     const { patches } = toFactPatches(
       output([
         { key: "accidentTime", value: "2026-11-28T21:00+05:30", confidence: 0.5, quote: "Raat ko" },
-        { key: "accidentTime", value: "2026-11-28T21:40+05:30", confidence: 0.8, quote: "Raat ko 9:40 ke aas paas" },
+        {
+          key: "accidentTime",
+          value: "2026-11-28T21:40+05:30",
+          confidence: 0.8,
+          quote: "Raat ko 9:40 ke aas paas",
+        },
       ]),
       utterance,
     );
@@ -71,7 +98,14 @@ describe("witnessPatches", () => {
     const patches = witnessPatches(
       WitnessOutput.parse({
         ...base,
-        vehicle: { type: "truck", colour: "white", make: null, numberPartial: "KA 05*", direction: null, speedImpression: null },
+        vehicle: {
+          type: "truck",
+          colour: "white",
+          make: null,
+          numberPartial: "KA 05*",
+          direction: null,
+          speedImpression: null,
+        },
         quotes: { numberPartial: "number KA 05 inda shuru aagittu", type: "Bili lorry" },
       }),
       transcript,
@@ -87,7 +121,14 @@ describe("witnessPatches", () => {
     const patches = witnessPatches(
       WitnessOutput.parse({
         ...base,
-        vehicle: { type: "truck", colour: null, make: null, numberPartial: "KA05*", direction: null, speedImpression: null },
+        vehicle: {
+          type: "truck",
+          colour: null,
+          make: null,
+          numberPartial: "KA05*",
+          direction: null,
+          speedImpression: null,
+        },
         quotes: { numberPartial: "KA 05 AB 1234" },
       }),
       transcript,

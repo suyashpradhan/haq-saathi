@@ -19,7 +19,9 @@ describe("redactSensitive", () => {
 
   it("keeps a witness's mobile number, unless it is said to be an account", () => {
     expect(redactSensitive("bhaiya ka number 9845012345").text).toContain("9845012345");
-    expect(redactSensitive("account number 9845012345").text).toBe(`account number ${MASKS.account}`);
+    expect(redactSensitive("account number 9845012345").text).toBe(
+      `account number ${MASKS.account}`,
+    );
   });
 
   it("leaves times, ages, plates and FIR numbers alone", () => {
