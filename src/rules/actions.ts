@@ -22,6 +22,29 @@ function boost(clock: Clock | undefined): number {
   return 0;
 }
 
+/** Ask the FIR to mention only what the family actually has: never an imagined number or witness. */
+function firHitAndRunText(hasNumber: boolean, hasWitness: boolean) {
+  if (hasNumber && hasWitness)
+    return lt(
+      "आज ही थाने में FIR दर्ज कराइए: गाड़ी का अधूरा नंबर और गवाह का ज़िक्र ज़रूर कराइए।",
+      "File the FIR at the police station today: make sure it mentions the partial number and the witness.",
+    );
+  if (hasNumber)
+    return lt(
+      "आज ही थाने में FIR दर्ज कराइए: गाड़ी का अधूरा नंबर ज़रूर लिखवाइए।",
+      "File the FIR at the police station today: make sure it mentions the partial number.",
+    );
+  if (hasWitness)
+    return lt(
+      "आज ही थाने में FIR दर्ज कराइए: गवाह का ज़िक्र ज़रूर कराइए।",
+      "File the FIR at the police station today: make sure it mentions the witness.",
+    );
+  return lt(
+    "आज ही थाने में FIR दर्ज कराइए: लिखवाइए कि टक्कर मारने वाली गाड़ी रुकी नहीं।",
+    "File the FIR at the police station today: make sure it says the vehicle that hit them did not stop.",
+  );
+}
+
 export function computeActions(
   state: CaseState,
   assessments: Record<EntitlementId, Assessment>,
@@ -57,9 +80,9 @@ export function computeActions(
       id: "file_fir",
       priority: PRIORITY.file_fir,
       text: hitAndRunLike
-        ? lt(
-            "आज ही थाने में FIR दर्ज कराइए: गाड़ी का अधूरा नंबर और गवाह का ज़िक्र ज़रूर कराइए।",
-            "File the FIR at the police station today: make sure it mentions the partial number and the witness.",
+        ? firHitAndRunText(
+            anyValue(readFact(state, "offendingVehicleNumber")) !== undefined,
+            state.witnesses.length > 0,
           )
         : lt(
             "आज ही थाने में FIR दर्ज कराइए और उसकी कॉपी लीजिए।",
