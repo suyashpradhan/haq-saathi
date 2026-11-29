@@ -4,7 +4,8 @@ import type { RefObject } from "react";
 import type { Messages } from "@/i18n";
 import { MicButton, type MicState } from "../MicButton";
 import { KeyboardIcon } from "../ui/icons";
-import { ListeningPanel, NoticeBar, TypeBox } from "./Listening";
+import { FlowBox } from "./FlowBox";
+import { ListeningPanel, NoticeBar } from "./Listening";
 import type { Notice } from "./useCaseSession";
 
 type DockProps = {
@@ -15,13 +16,14 @@ type DockProps = {
   liveText: string;
   analyser: RefObject<AnalyserNode | null>;
   notice: Notice | null;
+  busy: boolean;
   typing: boolean;
   setTyping: (open: boolean) => void;
   onMic: () => void;
-  onType: (text: string) => void;
+  onSend: (text: string, mode: "flow" | "text") => void;
 };
 
-/** The mic, docked at the bottom centre and always in reach, with typing as a quiet fallback. */
+/** The mic, docked at the bottom centre and always in reach; typing or Wispr Flow as the quieter way. */
 export function Dock(p: DockProps) {
   const { m, micState } = p;
   const listening = micState === "listening";
@@ -53,13 +55,13 @@ export function Dock(p: DockProps) {
 
       {p.typing && !p.isDemo ? (
         <div className="mb-3">
-          <TypeBox
+          <FlowBox
             id="type-box"
             m={m}
-            disabled={micState === "thinking"}
-            onCancel={() => p.setTyping(false)}
-            onSend={(text) => {
-              p.onType(text);
+            busy={p.busy}
+            autoFocus
+            onSend={(text, mode) => {
+              p.onSend(text, mode);
               p.setTyping(false);
             }}
           />

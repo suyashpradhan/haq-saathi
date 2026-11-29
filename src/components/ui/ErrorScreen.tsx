@@ -16,7 +16,7 @@ export function ErrorScreen({
   const [lang] = useUiLanguage();
   const m = messages[lang];
   return (
-    <main className="flex flex-1 flex-col items-center justify-center gap-4 px-6 py-10 text-center">
+    <main className="mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center gap-4 px-6 py-10 text-center">
       <Wordmark size="sm" />
       <h1 className="mt-4 text-2xl font-bold">
         {kind === "error" ? m.errorTitle : m.notFoundTitle}

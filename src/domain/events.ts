@@ -6,7 +6,7 @@ const IsoDateTime = z.iso.datetime({ offset: true });
 const Id = z.string().min(1).max(100);
 
 /** How a user turn arrived: spoken, typed, a Haan/Nahi tap, or replayed from the demo. */
-export const INPUT_MODES = ["voice", "text", "tap", "demo"] as const;
+export const INPUT_MODES = ["voice", "text", "flow", "tap", "demo"] as const;
 export type InputMode = (typeof INPUT_MODES)[number];
 
 /** One fact claimed in one utterance, with the exact words it came from. */

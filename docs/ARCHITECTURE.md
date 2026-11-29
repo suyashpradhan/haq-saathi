@@ -66,7 +66,7 @@ flowchart TD
 | D9 | **Claim pack is template-generated, not LLM-written** | Government forms have fixed fields; templates guarantee every number matches the rules engine | Ask the LLM to draft letters | Less flexible wording; zero risk of invented amounts |
 | D10 | **Redact Aadhaar, account and card numbers before any LLM call** | People read numbers aloud when stressed. Those should never leave the device unmasked | Trust the provider | Masked numbers must be re-entered in printed forms by hand, which is correct anyway |
 | D11 | **SQLite in one Docker service** | One command to run, nothing to configure, survives restarts via a volume | Postgres + separate services | Not built for multi-region scale; irrelevant for this stage |
-| D12 | **Mobile-first, voice-first UI with 4 tabs and one mic** | The user is non-tech-savvy and under stress. Everything must be doable by talking and listening, with big targets and plain words | Dashboard-style desktop UI | Less information density; judges on laptops see a centred phone layout |
+| D12 | **Phones: voice-first UI with 4 tabs and one mic** | The family member is non-tech-savvy and under stress. Everything must be doable by talking and listening, with big targets and plain words | One layout everywhere | Two layouts of the same components to keep working (see D29) |
 | D13 | **Plain-language names first, legal names second** | "Muft ilaaj ₹1.5 lakh tak" is understood instantly; "PM-RAHAT u/s 162" is not | Legal names only | Need to maintain two names per rule |
 | D14 | **Status model: Pakka / Ho sakta hai / Lagu nahi, always with a reason** | Honest about uncertainty (e.g. permanent disability not known yet) without hiding possible money | Binary eligible/not eligible | Slightly more UI; avoids false promises |
 | D15 | **Rules carry source + lastVerified date** | Laws here are moving (interim relief scheme pending Gazette, 6-month tribunal limit stayed). Users and reviewers can see how fresh a rule is | Undated rules | A review process is needed before each release |
@@ -82,6 +82,11 @@ flowchart TD
 | D25 | **`/api/turn` streams NDJSON progress when asked (`Accept: application/x-ndjson`)** | The family sees their own words within a second of STT, then "checking", long before the reply is ready. Plain JSON stays for scripts and tests | Server-sent events; no progress | The client reads a small line protocol; a stream that ends without a result counts as a network error |
 | D26 | **The reply LLM gets what is left of a 4-second turn budget, then falls back to the template** | Speed matters more than polish for someone in a corridor. Facts and rules are already done; only the phrasing waits | Wait for the LLM however long it takes | A slow provider gives the plainer template reply; stage timings are logged as `[turn]` lines |
 | D27 | **Every fallback is visible: "Demo voice" with no keys, "Backup on" when a live provider failed this session** | The family and a judge should know when the app is running on its backup path, without an error screen | Silent fallback | One more chip in a tight header |
+| D28 | **A landing page at `/` that explains the problem before the app** | A judge or a new helper should understand who loses money, why the first 72 hours matter and what the 7 entitlements are, without the pitch deck. Every figure comes from `src/rules` (amounts, deadlines) or `src/rules/publicFacts.ts` (sourced statistics) | Straight into the mic screen | One more page; the phone user taps "Start a case" once |
+| D29 | **On a laptop (≥1024px) the case is a 3-column workspace: conversation, what the family is owed, facts and evidence** | The person at the keyboard is usually a helper beside the family. Seeing the words, the money and each fact's exact quote side by side shows how speech becomes entitlements, and nothing is hidden behind a tab | Centred phone layout; a desktop dashboard with forms | Columns are narrower than a phone screen's content; the demo director scrolls a column instead of switching a tab |
+| D30 | **Wispr Flow through a dictation box, not its API** | Flow's developer API is invite-only (its docs say the API service is not on offer). Flow types into any focused text field, so a box that Flow types into needs no key and works for everyone who has Flow | Integrate the Flow API; mic only | We cannot tell Flow apart from a paste or phone dictation, so all of them count as "flow" input |
+| D31 | **Text that arrives in bulk sends itself after 2 s still; typed text waits for Enter** | Flow inserts a whole phrase at once (`insertFromPaste`, `insertReplacementText` or a multi-character `insertText`). Auto-send keeps it hands-free; a visible "Sending…" bar and "Wait, let me edit" keep the helper in control. While a reply is pending, the message waits for it | Always auto-send; always wait for Enter | A heuristic: an IME that inserts whole words may be treated as dictation |
+| D32 | **Turns record input mode `flow`** | The audit trail and the conversation show how each turn came in ("You · via Wispr Flow"), next to voice, text, tap and demo | Record Flow as plain text | One more enum value |
 
 ## 6. The turn, step by step
 
@@ -108,7 +113,7 @@ Latency target: under 4 seconds per turn in live mode. The route streams progres
 | LLM down | Fixture/templated replies; rules and clocks still work |
 | TTS down | Browser speechSynthesis |
 | Mic permission denied | Short visual explainer (how to allow the mic) + "Type instead" + "Try mic again" |
-| Browser has no mic or speech support | Explainer + typing fallback |
+| Browser has no mic or speech support | Explainer + typing fallback (on a laptop, the Wispr Flow box is always there) |
 | Network error or server error | Calm notice with a "Try again" button that repeats the same request |
 | Phone goes offline | Banner under the header; nothing is lost, retry when back |
 | Live provider failed mid-session | Fallback path runs, "Backup on" chip in the header |

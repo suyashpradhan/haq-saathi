@@ -25,18 +25,13 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#faf7f2",
+  themeColor: "#13285e",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
-    <html lang="hi" className={`${inter.variable} ${devanagari.variable} h-full antialiased`}>
-      <body className="min-h-full">
-        {/* Same phone-width layout on every screen size, centred on desktop. */}
-        <div className="border-line mx-auto flex min-h-dvh w-full max-w-[480px] flex-col min-[481px]:border-x print:max-w-none print:border-0">
-          {children}
-        </div>
-      </body>
+    <html lang="en" className={`${inter.variable} ${devanagari.variable} h-full antialiased`}>
+      <body className="flex min-h-dvh flex-col">{children}</body>
     </html>
   );
 }

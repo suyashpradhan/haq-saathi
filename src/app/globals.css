@@ -1,15 +1,15 @@
 @import "tailwindcss";
 
-/* Design tokens: CLAUDE.md section 9. One deep blue primary, three status colours only. */
+/* Design tokens: CLAUDE.md section 9. Plain public-service look: one navy primary, three status colours only. */
 @theme {
-  --color-canvas: #faf7f2;
+  --color-canvas: #f3f5f8;
   --color-surface: #ffffff;
-  --color-ink: #1b2330;
+  --color-ink: #1a2433;
   --color-ink-soft: #4a5565;
-  --color-line: #e7e1d7;
+  --color-line: #d7dde6;
 
   --color-primary: #1e3a8a;
-  --color-primary-strong: #172e6e;
+  --color-primary-strong: #13285e;
   --color-primary-soft: #e8eefb;
 
   --color-pakka: #166534;
@@ -23,8 +23,8 @@
 
   --font-sans: var(--font-inter), var(--font-devanagari), ui-sans-serif, system-ui, sans-serif;
 
-  --radius-card: 1.25rem;
-  --shadow-card: 0 1px 2px rgb(27 35 48 / 0.04), 0 8px 24px rgb(27 35 48 / 0.06);
+  --radius-card: 0.75rem;
+  --shadow-card: 0 0 0 1px rgb(26 36 51 / 0.08), 0 1px 3px rgb(26 36 51 / 0.06);
   --shadow-mic: 0 10px 30px rgb(30 58 138 / 0.35);
   --shadow-dock: 0 -8px 24px rgb(27 35 48 / 0.06);
 
@@ -124,5 +124,15 @@ body {
   body {
     background: #fff;
     color: #000;
+  }
+}
+
+/* The Wispr Flow box's "sending in a moment" bar. */
+@keyframes flow-fill {
+  from {
+    width: 0;
+  }
+  to {
+    width: 100%;
   }
 }

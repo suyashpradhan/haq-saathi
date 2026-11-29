@@ -44,7 +44,7 @@ function Papers({ caseId }: { caseId: string }) {
   const backHref = `/case/${encodeURIComponent(caseId)}`;
 
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div className="mx-auto flex min-h-dvh w-full max-w-3xl flex-col">
       <header className="bg-canvas/95 border-line sticky top-0 z-10 flex items-center gap-2 border-b px-3 py-2 backdrop-blur print:hidden">
         <Link
           href={backHref}

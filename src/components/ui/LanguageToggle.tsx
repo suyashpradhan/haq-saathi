@@ -12,11 +12,14 @@ export function LanguageToggle({
   onChange,
   label,
   compact = false,
+  spelled = false,
 }: {
   value: UiLanguage;
   onChange: (lang: UiLanguage) => void;
   label: string;
   compact?: boolean;
+  /** With compact: write the other language's name out in full. */
+  spelled?: boolean;
 }) {
   if (compact) {
     // One button that switches to the other language, to fit a 360px header.
@@ -25,11 +28,11 @@ export function LanguageToggle({
       <button
         type="button"
         lang={other.lang}
-        aria-label={`${other.short} ${other.label}`}
+        aria-label={spelled ? undefined : `${other.short} ${other.label}`}
         onClick={() => onChange(other.lang)}
         className="press border-line bg-surface text-ink min-h-11 min-w-11 rounded-full border px-3 text-base font-semibold"
       >
-        {other.short}
+        {spelled ? other.label : other.short}
       </button>
     );
   }

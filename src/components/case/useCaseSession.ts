@@ -242,7 +242,7 @@ export function useCaseSession(caseId: string, onReply: (turn: TurnView) => void
     noteDiary: (input: EvidenceInput) =>
       evidence("diary", { ...(language ? { language } : {}), ...input }),
     reload: load,
-    sayText: (text: string, mode: "text" | "voice") =>
+    sayText: (text: string, mode: "text" | "voice" | "flow") =>
       run((p) => api.sayText(caseId, text, mode, language, p), { pending: text }),
     sayAudio: (blob: Blob) =>
       run((p) => api.sayAudio(caseId, blob, language, p), { pending: null }),

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import type { Messages, UiLanguage } from "@/i18n";
+import { t, type Messages, type UiLanguage } from "@/i18n";
 import type { CaseView } from "../client/api";
 import { LanguageToggle } from "../ui/LanguageToggle";
 import { MadadButton } from "../ui/MadadSheet";
@@ -16,6 +16,7 @@ export function CaseHeader({
   setLang,
   m,
   fellBack = false,
+  wide = false,
 }: {
   view: CaseView | null;
   lang: UiLanguage;
@@ -23,21 +24,38 @@ export function CaseHeader({
   m: Messages;
   /** A live service failed on the last turn and a fallback answered. */
   fellBack?: boolean;
+  /** The laptop workspace: a navy bar with the case's title. */
+  wide?: boolean;
 }) {
   const { muted, setMuted } = useSpeaker();
   const live = view?.mode.voice === "live";
+  const victim = view?.state.facts.victimName?.value;
   return (
     <>
-      <header className="border-line bg-canvas flex items-center justify-between gap-2 border-b px-4 py-2">
-        <div className="min-w-0">
+      <header
+        className={`flex items-center justify-between gap-2 ${
+          wide ? "bg-primary-strong px-5 py-2.5 text-white" : "border-line bg-canvas border-b px-4 py-2"
+        }`}
+      >
+        <div className={`min-w-0 ${wide ? "flex items-center gap-4" : ""}`}>
           <h1>
             <Link href="/" className="rounded-md">
-              <Wordmark size="sm" />
+              <Wordmark size={wide ? "lg" : "sm"} onDark={wide} />
             </Link>
           </h1>
+          {wide && view ? (
+            <p className="border-l border-white/40 pl-4 text-lg">
+              <span className="font-semibold">
+                {view.state.isDemo ? m.caseDemoTitle : m.caseLiveTitle}
+              </span>
+              {typeof victim === "string" ? (
+                <span> · {t(lang, "caseVictim", { name: victim })}</span>
+              ) : null}
+            </p>
+          ) : null}
           {view ? (
-            <p className="mt-0.5 flex flex-wrap items-center gap-1.5 text-sm">
-              {view.state.isDemo ? (
+            <p className={`flex flex-wrap items-center gap-1.5 text-sm ${wide ? "" : "mt-0.5"}`}>
+              {view.state.isDemo && !wide ? (
                 <span className="bg-maybe-soft text-maybe rounded-full px-2 py-0.5 font-semibold">
                   {m.demoBadge}
                 </span>

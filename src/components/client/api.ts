@@ -141,7 +141,7 @@ export const api = {
   sayText: async (
     caseId: string,
     text: string,
-    inputMode: "text" | "voice",
+    inputMode: "text" | "voice" | "flow",
     language?: Language,
     onProgress?: OnProgress,
   ) =>

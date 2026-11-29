@@ -30,6 +30,14 @@ import { UrgentCard } from "./UrgentCard";
 import { useCaseNow } from "./useCaseClock";
 import { useCaseSession } from "./useCaseSession";
 import { useDemoDirector } from "./useDemoDirector";
+import { useWide } from "../client/useWide";
+import { FactsPanel } from "./FactsPanel";
+import { WideInput } from "./WideInput";
+import { Workspace } from "./Workspace";
+
+/** Phones (and narrow windows) keep the one-column tab layout, centred. */
+const PHONE_FRAME =
+  "border-line bg-canvas mx-auto flex h-dvh w-full max-w-[480px] flex-col min-[481px]:border-x";
 
 type MicUser = "turn" | "diary" | "witness";
 
@@ -45,7 +53,10 @@ function CaseScreen({ caseId }: { caseId: string }) {
   const [lang, setLang] = useUiLanguage();
   const m = messages[lang];
   const speaker = useSpeaker();
+  const wide = useWide();
   const [tab, setTab] = useState<TabId>("now");
+  const talkScroller = useRef<HTMLDivElement>(null);
+  const flowBox = useRef<HTMLTextAreaElement>(null);
   const [scriptId, setScriptId] = useState<ScriptId | null>(null);
   const [typing, setTyping] = useState(false);
   const [diaryTyping, setDiaryTyping] = useState(false);
@@ -205,13 +216,25 @@ function CaseScreen({ caseId }: { caseId: string }) {
     void playSummary();
   }, [playSummary, speaker]);
 
+  // On a laptop every section is already on screen: "go to a tab" scrolls to it instead.
+  const go = useCallback(
+    (target: TabId) => {
+      if (!wide) return setTab(target);
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      document
+        .getElementById(`ws-${target}`)
+        ?.scrollIntoView({ block: "start", behavior: reduce ? "auto" : "smooth" });
+    },
+    [wide],
+  );
+
   const demo = useDemoDirector({
     view,
     session,
     speaking: speaker.playingKey !== null,
     muted: speaker.muted,
     stopSpeech: speaker.stop,
-    go: setTab,
+    go,
     playSummary: () => playSummary({ auto: true }),
     uiLanguage: lang,
   });
@@ -228,12 +251,13 @@ function CaseScreen({ caseId }: { caseId: string }) {
 
   // Leaving a tab mid-recording keeps what was said rather than recording out of sight.
   useEffect(() => {
+    if (wide) return;
     if (tab !== "gawah" && witnessRecorder.status === "listening") witnessRecorder.stop();
     if (recorder.status === "listening") {
       const owner = micOwner === "turn" ? "now" : "kagaz";
       if (tab !== owner) recorder.stop();
     }
-  }, [micOwner, recorder, tab, witnessRecorder]);
+  }, [micOwner, recorder, tab, wide, witnessRecorder]);
 
   // Arriving from the home screen: start listening, or greet the demo, straight away.
   useEffect(() => {
@@ -246,7 +270,11 @@ function CaseScreen({ caseId }: { caseId: string }) {
     } catch {
       flag = null;
     }
-    if (flag === "listen" && !view.state.isDemo) void recorder.start();
+    // On a laptop the Wispr Flow box is the way in; on a phone, the mic.
+    if (flag === "listen" && !view.state.isDemo) {
+      if (wide) flowBox.current?.focus();
+      else void recorder.start();
+    }
     if (flag === "greet") {
       setDemoAuto(true);
       speaker.play(
@@ -255,7 +283,7 @@ function CaseScreen({ caseId }: { caseId: string }) {
         { auto: true },
       );
     }
-  }, [caseId, recorder, replyLanguage, setDemoAuto, speaker, view]);
+  }, [caseId, recorder, replyLanguage, setDemoAuto, speaker, view, wide]);
 
   const turnCount = state?.turns.length ?? 0;
   const hasView = view !== null;
@@ -267,10 +295,10 @@ function CaseScreen({ caseId }: { caseId: string }) {
 
   // Each new line of talk scrolls into view, down to the question below it.
   useEffect(() => {
-    if (tab !== "now" || !hasView) return;
+    if ((!wide && tab !== "now") || !hasView) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     bottom.current?.scrollIntoView({ block: "end", behavior: reduce ? "auto" : "smooth" });
-  }, [turnCount, phase, tab, hasView]);
+  }, [turnCount, phase, tab, hasView, wide]);
 
   // Once the full urgent card scrolls away, a slim copy stays pinned on top.
   useEffect(() => {
@@ -294,8 +322,8 @@ function CaseScreen({ caseId }: { caseId: string }) {
 
   if (!view) {
     return (
-      <div className="flex h-dvh flex-col">
-        <CaseHeader view={null} lang={lang} setLang={setLang} m={m} />
+      <div className={wide ? "flex h-dvh flex-col" : PHONE_FRAME}>
+        <CaseHeader view={null} lang={lang} setLang={setLang} m={m} wide={wide} />
         <main className="flex flex-1 flex-col items-center justify-center gap-4 px-6 text-center">
           {phase === "failed" ? (
             <>
@@ -327,16 +355,212 @@ function CaseScreen({ caseId }: { caseId: string }) {
   const { evaluation, question } = view;
   const top = evaluation.actions[0];
   const thinking = phase === "thinking";
+  const isDemo = view.state.isDemo;
+  const papersHref = `/case/${encodeURIComponent(caseId)}/papers`;
+
+  const urgent = (variant: "full" | "bar") =>
+    top ? (
+      <UrgentCard
+        variant={variant}
+        action={top}
+        clock={evaluation.clocks.find((c) => c.id === top.clockId)}
+        nowMs={nowMs}
+        lang={lang}
+        m={m}
+        onSpeakForMe={() => top.scriptId && setScriptId(top.scriptId)}
+        onRecordWitness={() => go("gawah")}
+      />
+    ) : null;
+
+  const talk = (
+    <>
+      {isDemo && view.state.turns.length === 0 ? (
+        <p className="text-ink-soft text-base">{m.demoHint}</p>
+      ) : null}
+      <Conversation
+        greeting={{ text: GREETING[replyLanguage], language: replyLanguage }}
+        turns={view.state.turns}
+        voices={session.voices}
+        pendingText={session.pendingText}
+        thinking={thinking}
+        progress={session.progress}
+        typing={session.typing}
+        m={m}
+      />
+      {/* Until they have told the story, the only question is the greeting's "kya hua?". */}
+      {question && !thinking && view.state.turns.some((t) => t.role === "user") ? (
+        <QuestionCard
+          question={question}
+          language={replyLanguage}
+          disabled={thinking || micState === "listening"}
+          m={m}
+          onAnswer={(a) => void session.answer(question.factKey, a)}
+        />
+      ) : null}
+      <div ref={bottom} />
+    </>
+  );
+
+  const haq = (
+    <HaqTab
+      state={view.state}
+      evaluation={evaluation}
+      lang={lang}
+      m={m}
+      onOpenScript={setScriptId}
+    />
+  );
+
+  const gawah = (
+    <GawahTab
+      state={view.state}
+      lang={lang}
+      m={m}
+      micState={witnessRecorder.status === "idle" ? "idle" : witnessRecorder.status}
+      startedAt={witnessRecorder.startedAt}
+      liveText={witnessRecorder.liveText}
+      analyser={witnessRecorder.analyser}
+      working={session.working === "witness"}
+      added={session.added}
+      notice={session.notice}
+      pickLanguage={
+        view.mode.stt === "browser" && !isDemo ? { value: witnessLang, set: setWitnessLanguage } : null
+      }
+      answering={thinking}
+      onRecord={onWitness}
+      onConfirm={(key, answer) => void session.answer(key, answer)}
+    />
+  );
+
+  const kagaz = (
+    <KagazTab
+      state={view.state}
+      lang={lang}
+      m={m}
+      micState={diaryMicState}
+      startedAt={recorder.startedAt}
+      liveText={recorder.liveText}
+      analyser={recorder.analyser}
+      working={session.working === "diary"}
+      added={session.added}
+      notice={session.notice}
+      typing={diaryTyping}
+      setTyping={setDiaryTyping}
+      onMic={onDiaryMic}
+      onType={(text) => void session.noteDiary({ text })}
+      listen={{
+        playing: speaker.playingKey === "summary",
+        busy: summaryBusy,
+        onPress: onListen,
+      }}
+      papersHref={papersHref}
+    />
+  );
+
+  const micHelp = micProblem ? (
+    <div className="px-4 pb-2">
+      <MicHelp
+        problem={micProblem.problem}
+        m={m}
+        onRetry={() => retryMic(micProblem.user)}
+        onType={
+          micProblem.user === "witness"
+            ? null
+            : () => {
+                const user = micProblem.user;
+                setMicProblem(null);
+                if (user === "diary") {
+                  go("kagaz");
+                  setDiaryTyping(true);
+                } else if (wide) {
+                  flowBox.current?.focus();
+                } else {
+                  setTab("now");
+                  setTyping(true);
+                }
+              }
+        }
+        onClose={() => setMicProblem(null)}
+      />
+    </div>
+  ) : null;
+
+  const demoBar = <DemoBar demo={demo} lang={lang} m={m} papersHref={papersHref} />;
+  const speakForMe = script ? (
+    <SpeakForMe script={script} lang={lang} m={m} onClose={closeScript} />
+  ) : null;
+  const header = (
+    <CaseHeader
+      view={view}
+      lang={lang}
+      setLang={setLang}
+      m={m}
+      fellBack={session.fallbacks.length > 0}
+      wide={wide}
+    />
+  );
+
+  if (wide) {
+    return (
+      <>
+        <Workspace
+          m={m}
+          header={header}
+          talkRef={talkScroller}
+          talk={<div className="flex flex-col gap-4 px-4 py-4">{talk}</div>}
+          talkFooter={
+            isDemo ? (
+              session.notice ? (
+                <NoticeBar notice={session.notice} m={m} />
+              ) : null
+            ) : (
+              <WideInput
+                m={m}
+                lang={lang}
+                micState={micState}
+                startedAt={recorder.startedAt}
+                liveText={recorder.liveText}
+                analyser={recorder.analyser}
+                notice={session.notice}
+                busy={thinking}
+                flowRef={flowBox}
+                onMic={onMic}
+                onSend={(text, mode) => void session.sayText(text, mode)}
+              />
+            )
+          }
+          owed={
+            <div id="ws-haq">
+              {top ? <div className="px-4 pt-4">{urgent("full")}</div> : null}
+              {haq}
+            </div>
+          }
+          evidence={
+            <>
+              <FactsPanel state={view.state} lang={lang} m={m} />
+              <div id="ws-gawah" className="border-line scroll-mt-2 border-t">
+                {gawah}
+              </div>
+              <div id="ws-kagaz" className="border-line scroll-mt-2 border-t">
+                {kagaz}
+              </div>
+            </>
+          }
+          bottom={
+            <>
+              {micHelp}
+              {isDemo ? demoBar : null}
+            </>
+          }
+        />
+        {speakForMe}
+      </>
+    );
+  }
 
   return (
-    <div className="flex h-dvh flex-col">
-      <CaseHeader
-        view={view}
-        lang={lang}
-        setLang={setLang}
-        m={m}
-        fellBack={session.fallbacks.length > 0}
-      />
+    <div className={PHONE_FRAME}>
+      {header}
 
       <main ref={scroller} className="flex-1 overflow-y-auto">
         <div id="case-panel" role="tabpanel" aria-labelledby={`tab-${tab}`}>
@@ -347,175 +571,59 @@ function CaseScreen({ caseId }: { caseId: string }) {
                   {cardHidden ? (
                     // A zero-height sticky anchor: the bar floats over the talk without moving it.
                     <div className="sticky top-0 z-10 -mx-4 h-0">
-                      <div className="bg-canvas/95 px-4 pt-2 pb-2 backdrop-blur">
-                        <UrgentCard
-                          variant="bar"
-                          action={top}
-                          clock={evaluation.clocks.find((c) => c.id === top.clockId)}
-                          nowMs={nowMs}
-                          lang={lang}
-                          m={m}
-                          onSpeakForMe={() => top.scriptId && setScriptId(top.scriptId)}
-                          onRecordWitness={() => setTab("gawah")}
-                        />
-                      </div>
+                      <div className="bg-canvas/95 px-4 pt-2 pb-2 backdrop-blur">{urgent("bar")}</div>
                     </div>
                   ) : null}
                   <div ref={fullCard} className="pt-4">
-                    <UrgentCard
-                      action={top}
-                      clock={evaluation.clocks.find((c) => c.id === top.clockId)}
-                      nowMs={nowMs}
-                      lang={lang}
-                      m={m}
-                      onSpeakForMe={() => top.scriptId && setScriptId(top.scriptId)}
-                      onRecordWitness={() => setTab("gawah")}
-                    />
+                    {urgent("full")}
                   </div>
                 </>
               ) : (
                 <div className="pt-4" />
               )}
-              {state?.isDemo && view.state.turns.length === 0 ? (
-                <p className="text-ink-soft text-base">{m.demoHint}</p>
-              ) : null}
-              <Conversation
-                greeting={{ text: GREETING[replyLanguage], language: replyLanguage }}
-                turns={view.state.turns}
-                voices={session.voices}
-                pendingText={session.pendingText}
-                thinking={thinking}
-                progress={session.progress}
-                typing={session.typing}
-                m={m}
-              />
-              {/* Until they have told the story, the only question is the greeting's "kya hua?". */}
-              {question && !thinking && view.state.turns.some((t) => t.role === "user") ? (
-                <QuestionCard
-                  question={question}
-                  language={replyLanguage}
-                  disabled={thinking || micState === "listening"}
-                  m={m}
-                  onAnswer={(a) => void session.answer(question.factKey, a)}
-                />
-              ) : null}
-              <div ref={bottom} />
+              {talk}
             </div>
           ) : tab === "haq" ? (
-            <HaqTab
-              state={view.state}
-              evaluation={evaluation}
-              lang={lang}
-              m={m}
-              onOpenScript={setScriptId}
-            />
+            haq
           ) : tab === "gawah" ? (
-            <GawahTab
-              state={view.state}
-              lang={lang}
-              m={m}
-              micState={witnessRecorder.status === "idle" ? "idle" : witnessRecorder.status}
-              startedAt={witnessRecorder.startedAt}
-              liveText={witnessRecorder.liveText}
-              analyser={witnessRecorder.analyser}
-              working={session.working === "witness"}
-              added={session.added}
-              notice={session.notice}
-              pickLanguage={
-                view.mode.stt === "browser" && !view.state.isDemo
-                  ? { value: witnessLang, set: setWitnessLanguage }
-                  : null
-              }
-              answering={thinking}
-              onRecord={onWitness}
-              onConfirm={(key, answer) => void session.answer(key, answer)}
-            />
+            gawah
           ) : (
-            <KagazTab
-              state={view.state}
-              lang={lang}
-              m={m}
-              micState={diaryMicState}
-              startedAt={recorder.startedAt}
-              liveText={recorder.liveText}
-              analyser={recorder.analyser}
-              working={session.working === "diary"}
-              added={session.added}
-              notice={session.notice}
-              typing={diaryTyping}
-              setTyping={setDiaryTyping}
-              onMic={onDiaryMic}
-              onType={(text) => void session.noteDiary({ text })}
-              listen={{
-                playing: speaker.playingKey === "summary",
-                busy: summaryBusy,
-                onPress: onListen,
-              }}
-              papersHref={`/case/${encodeURIComponent(caseId)}/papers`}
-            />
+            kagaz
           )}
         </div>
       </main>
 
-      {micProblem ? (
-        <div className="px-4 pb-2">
-          <MicHelp
-            problem={micProblem.problem}
-            m={m}
-            onRetry={() => retryMic(micProblem.user)}
-            onType={
-              micProblem.user === "witness"
-                ? null
-                : () => {
-                    const user = micProblem.user;
-                    setMicProblem(null);
-                    if (user === "diary") {
-                      setTab("kagaz");
-                      setDiaryTyping(true);
-                    } else {
-                      setTab("now");
-                      setTyping(true);
-                    }
-                  }
-            }
-            onClose={() => setMicProblem(null)}
-          />
-        </div>
-      ) : null}
+      {micHelp}
 
-      {view.state.isDemo ? (
+      {isDemo ? (
         <>
           {tab === "now" && session.notice ? (
             <div className="px-4 pb-2">
               <NoticeBar notice={session.notice} m={m} />
             </div>
           ) : null}
-          <DemoBar
-            demo={demo}
-            lang={lang}
-            m={m}
-            papersHref={`/case/${encodeURIComponent(caseId)}/papers`}
-          />
+          {demoBar}
         </>
       ) : tab === "now" ? (
         <Dock
           m={m}
           micState={micState}
-          isDemo={view.state.isDemo}
+          isDemo={isDemo}
           startedAt={recorder.startedAt}
           liveText={recorder.liveText}
           analyser={recorder.analyser}
           notice={session.notice}
+          busy={thinking}
           typing={typing}
           setTyping={setTyping}
           onMic={onMic}
-          onType={(text) => void session.sayText(text, "text")}
+          onSend={(text, mode) => void session.sayText(text, mode)}
         />
       ) : null}
 
       <TabBar current={tab} onChange={setTab} m={m} />
 
-      {script ? <SpeakForMe script={script} lang={lang} m={m} onClose={closeScript} /> : null}
+      {speakForMe}
     </div>
   );
 }

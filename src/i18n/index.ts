@@ -4,7 +4,7 @@ import type { MessageKey, Messages } from "./types";
 
 export const UI_LANGUAGES = ["hi", "en"] as const;
 export type UiLanguage = (typeof UI_LANGUAGES)[number];
-export const DEFAULT_UI_LANGUAGE: UiLanguage = "hi";
+export const DEFAULT_UI_LANGUAGE: UiLanguage = "en";
 
 export const messages: Record<UiLanguage, Messages> = { hi, en };
 

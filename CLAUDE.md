@@ -27,9 +27,9 @@ Primary user: a stressed relative (wife, brother, son, friend) standing in a hos
 - has no documents yet (no FIR copy, no discharge summary, no passbook)
 - is scared, tired, and has one hand free
 
-Secondary users (later): hospital help-desk staff, legal aid paralegal volunteers (DLSA), NGO caseworkers.
+Also designed for: a helper sitting with the family on a laptop (hospital help-desk staff, legal aid paralegal volunteers (DLSA), NGO caseworkers). Judges and the team also open it on a laptop, so the web layout must explain the product on its own.
 
-Design for the primary user. If a feature needs reading a paragraph or filling a field, redesign it as a spoken question.
+Design for the family first: if a feature needs reading a paragraph or filling a field, redesign it as a spoken question. On a laptop, show the helper everything at once (the talk, the money, the facts and their sources).
 
 ## 3. What the product does (six parts, all voice-first)
 
@@ -96,7 +96,7 @@ SARVAM_API_KEY=
 ```
 src/
   app/                    Next.js routes and API routes
-    page.tsx              Home: one big mic, "Demo case dekhein"
+    page.tsx              Landing: problem, how it works, 7 entitlements, Wispr Flow, Start / Demo
     case/[id]/            Main case screen (tabs)
     api/transcribe/       audio -> transcript (provider)
     api/turn/             transcript -> extract -> merge -> rules -> plan -> reply
@@ -144,21 +144,24 @@ accidentTime, hospitalAdmissionTime, accidentPlace (city, area, state), victimNa
 
 The user is scared and not tech-savvy. Every screen must pass this test: a 55-year-old who has never used an app like this can do the main thing within 5 seconds without reading.
 
-- **One primary action per screen.** Home has one giant mic button (at least 120px) labelled "Bolo kya hua" with a small line "Hindi, English, ya apni bhasha mein". Nothing else competes, except a quiet "Demo case dekhein" link.
-- **Talk, don't type.** Typing is a hidden fallback ("Likh kar batayein"). No forms anywhere.
+- **Landing page first.** `/` explains the problem (real numbers from `src/rules/publicFacts.ts`), how it works, the 7 entitlements (built from `src/rules`), and how to speak with Wispr Flow, with two actions: "Start a case" and "Watch the demo case".
+- **Laptop: a 3-column case workspace.** Conversation (left, with the Wispr Flow box at the bottom), what the family is owed (middle, urgent card on top), facts and evidence (right: every fact with its exact quote and confidence, then witness and papers). Each column scrolls on its own.
+- **Phone: the tab layout.** Below 1024px the case screen keeps the bottom tabs, big mic and one primary action per screen.
+- **Wispr Flow is the main input on a laptop.** A dictation box that Flow types into: text that arrives in bulk (Flow, paste, phone dictation) sends itself after 2s still, with "Sending…" and a "Wait, let me edit" button; typed text waits for Enter. Logged as input mode `flow`. The mic stays as a smaller second option; witness recording stays mic-only (it needs the audio and its hash).
+- **Talk, don't type.** No forms anywhere.
 - **Everything can be heard.** Every card and every reply has a speaker button that reads it aloud. Replies auto-play after each turn (respect browser autoplay: start after first user tap).
 - **Plain words first, legal names second.** Card title: "Muft ilaaj Rs 1.5 lakh tak". Small grey line under it: "PM-RAHAT scheme". Never show section numbers as the headline.
 - **Money in Indian format:** Rs 1,50,000 or "1.5 lakh". Use the ₹ symbol.
 - **Urgent action always on top.** A sticky red/amber card "Abhi sabse zaroori" with a countdown (e.g., "Police confirmation: 19 ghante bache") and one button: "Ye boliye" (opens the script).
 - **Three status colours only:** green Pakka, amber Ho sakta hai, grey Lagu nahi. Each with an icon and a word, never colour alone.
 - **Bottom tab bar, 4 tabs, icon + word:** Abhi (now), Haq (money), Gawah (witness), Kagaz (papers).
-- **Big and calm:** base font 18px, headings 24-28px, tap targets at least 56px, high contrast, lots of space, no tiny grey text for anything important. Works perfectly at 360px wide. Desktop shows the same mobile layout centred (judges will open it on laptops).
+- **Big and calm:** base font 18px, headings 24-28px, tap targets at least 56px on phones (44px on the laptop workspace), high contrast, lots of space, no tiny grey text for anything important. Works perfectly at 360px wide and at 1440px.
 - **Speak-for-me mode:** full-screen, black text on white, 32px+, one big "Sunaiye" (play) button, and the same text in English below for the desk person.
 - **Confirmation by voice or two buttons:** "Haan" (green) and "Nahi" (grey), 56px tall, side by side.
 - **Gentle states:** "Sun rahe hain..." while recording (pulsing mic + live waveform), "Samajh rahe hain..." while processing, friendly retry on errors. Never show a stack trace or raw JSON.
-- **Language:** UI strings in Hindi (Devanagari) with English toggle; replies in the language the user spoke. Kannada supported for speech.
+- **Language:** UI strings in English by default with a Hindi (Devanagari) toggle; replies in the language the user spoke. Kannada supported for speech.
 - **Calm tone in copy:** short sentences, no jargon, no blame, no fear words. One emotional line only at the start: "Aap akele nahi hain. Ek ek karke samjhte hain."
-- **Visual style:** clean, warm, trustworthy. Off-white background, one deep blue primary, status colours as above. Rounded cards, soft shadows. Use a Devanagari-friendly font (Noto Sans Devanagari) alongside Inter. No stock photos, no illustrations of accidents.
+- **Visual style:** a plain public-service look: clean, calm, trustworthy. Light grey-white background, one deep navy primary, status colours as above. No national emblem, tricolour, ministry names or government branding; the header says "Independent information service · Not a government website". Rounded cards, soft shadows. Use a Devanagari-friendly font (Noto Sans Devanagari) alongside Inter. No stock photos, no illustrations of accidents.
 
 ## 10. Demo case (used for keyless mode, tests, video)
 

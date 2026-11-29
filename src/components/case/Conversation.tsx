@@ -26,6 +26,7 @@ function Bubble({
   text,
   language,
   voice,
+  via,
   m,
 }: {
   id: string;
@@ -33,6 +34,8 @@ function Bubble({
   text: string;
   language: Language;
   voice?: TtsSource;
+  /** How the words came in, when that is worth showing (Wispr Flow). */
+  via?: string;
   m: Messages;
 }) {
   const mine = role === "user";
@@ -44,8 +47,9 @@ function Bubble({
         }`}
       >
         <div className="min-w-0 flex-1">
-          <p className={`text-sm font-semibold ${mine ? "text-white/80" : "text-primary"}`}>
+          <p className={`text-sm font-semibold ${mine ? "text-white" : "text-primary"}`}>
             {mine ? m.you : m.saathi}
+            {via ? <span className="font-normal"> · {via}</span> : null}
           </p>
           <p
             className="mt-0.5 text-lg leading-relaxed break-words"
@@ -96,6 +100,7 @@ export function Conversation({
           text={t.text}
           language={t.language}
           {...(voices[t.turnId] ? { voice: voices[t.turnId] } : {})}
+          {...(t.inputMode === "flow" ? { via: m.viaFlow } : {})}
           m={m}
         />
       ))}
