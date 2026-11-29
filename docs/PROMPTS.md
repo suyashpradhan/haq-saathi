@@ -161,6 +161,8 @@ Return JSON:
 Use only the given data. Never add numbers, schemes, or facts.
 ```
 
+How the output is used (`src/documents/summary.ts`): "spoken" is played by "Poori baat suniye"; "printable" becomes the "What happened" narrative of the legal aid summary. The facts, entitlements and deadlines tables in that paper are built from templates and the rules output, not from this text. If the model fails, adds a number that is not in the input, or the spoken text runs over 100 words, a templated summary is used instead.
+
 ---
 
 ## 6. CONFIRMATION question phrasing

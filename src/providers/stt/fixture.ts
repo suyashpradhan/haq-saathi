@@ -1,7 +1,13 @@
 import type { Language } from "@/domain/language";
 import type { SpeechToText, SttHint, SttResult } from "./types";
 
-export type FixtureTranscript = { id: string; text: string; language: Language };
+export type FixtureTranscript = {
+  id: string;
+  text: string;
+  language: Language;
+  /** How long the bundled recording ran, for evidence notes that have no real audio. */
+  durationSec?: number;
+};
 
 /** Demo mode: returns bundled transcripts by key, whatever audio arrives. */
 export class FixtureSTT implements SpeechToText {

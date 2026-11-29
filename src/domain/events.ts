@@ -109,6 +109,8 @@ const WitnessRecorded = z.object({
     durationSec: z.number().nonnegative().max(3600),
     /** SHA-256 of the original audio bytes, hex. Audio is never edited. */
     sha256: z.string().regex(/^[a-f0-9]{64}$/),
+    /** Demo only: there is no real recording, so the bundled sample was hashed instead. */
+    audioIsSample: z.boolean().optional(),
     language: Language,
     transcript: z.string().max(10000),
     translationEn: z.string().max(10000),

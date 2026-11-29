@@ -50,7 +50,7 @@ describe("golden pipeline: the Ramesh demo, keyless", () => {
       audio: { bytes: new TextEncoder().encode("demo witness audio"), mimeType: "audio/webm" },
       durationSec: g.durationSec,
     });
-    if (!w.ok) throw new Error(w.message);
+    if (!w.ok) throw new Error(w.reason);
     afterWitness = { state: w.state, evaluation: w.evaluation };
 
     for (const d of RAMESH_DIARY) {

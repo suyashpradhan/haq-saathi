@@ -8,7 +8,7 @@ import { GREETING } from "@/reply/templates";
 import type { ScriptId } from "@/rules/types";
 import { buildScript } from "@/scripts";
 import type { MicState } from "../MicButton";
-import type { TurnView } from "../client/api";
+import { evidenceApi, type TurnView } from "../client/api";
 import { useUiLanguage } from "../client/prefs";
 import { startFlag } from "../home/HomeScreen";
 import { SpeakerProvider, useSpeaker } from "../voice/Speaker";
@@ -16,7 +16,8 @@ import { useRecorder, type RecordingResult } from "../voice/useRecorder";
 import { CaseHeader } from "./CaseHeader";
 import { Conversation } from "./Conversation";
 import { Dock } from "./Dock";
-import { GawahTab, KagazTab } from "./EvidenceTabs";
+import { GawahTab } from "./GawahTab";
+import { KagazTab } from "./KagazTab";
 import { HaqTab } from "./HaqTab";
 import { QuestionCard } from "./QuestionCard";
 import { SpeakForMe } from "./SpeakForMe";
@@ -40,6 +41,11 @@ function CaseScreen({ caseId }: { caseId: string }) {
   const [tab, setTab] = useState<TabId>("now");
   const [scriptId, setScriptId] = useState<ScriptId | null>(null);
   const [typing, setTyping] = useState(false);
+  const [diaryTyping, setDiaryTyping] = useState(false);
+  const [summaryBusy, setSummaryBusy] = useState(false);
+  /** The main mic serves the Abhi conversation and the Kagaz diary; this says which. */
+  const micTarget = useRef<"turn" | "diary">("turn");
+  const [micOwner, setMicOwner] = useState<"turn" | "diary">("turn");
   const started = useRef(false);
   const scroller = useRef<HTMLElement>(null);
   const fullCard = useRef<HTMLDivElement>(null);
@@ -63,19 +69,25 @@ function CaseScreen({ caseId }: { caseId: string }) {
 
   const onRecorded = useCallback(
     (r: RecordingResult) => {
+      const diary = micTarget.current === "diary";
+      const openTyping = diary ? setDiaryTyping : setTyping;
       switch (r.kind) {
         case "audio":
-          return void session.sayAudio(r.blob);
+          return void (diary
+            ? session.noteDiary({ blob: r.blob, durationSec: r.durationSec })
+            : session.sayAudio(r.blob));
         case "text":
-          return void session.sayText(r.text, "voice");
+          return void (diary
+            ? session.noteDiary({ text: r.text })
+            : session.sayText(r.text, "voice"));
         case "empty":
           return session.showNotice("notHeard");
         case "denied":
         case "failed":
-          setTyping(true);
+          openTyping(true);
           return session.showNotice("micDenied");
         case "unsupported":
-          setTyping(true);
+          openTyping(true);
           return session.showNotice("micUnsupported");
       }
     },
@@ -88,18 +100,102 @@ function CaseScreen({ caseId }: { caseId: string }) {
     onResult: onRecorded,
   });
 
+  const [witnessLanguage, setWitnessLanguage] = useState<Language | null>(null);
+  const witnessLang: Language =
+    witnessLanguage ?? (replyLanguage === "hinglish" ? "hi" : replyLanguage);
+
+  const onWitnessRecorded = useCallback(
+    (r: RecordingResult) => {
+      switch (r.kind) {
+        case "audio":
+          return void session.recordWitness({
+            blob: r.blob,
+            durationSec: r.durationSec,
+            ...(r.text ? { text: r.text, language: witnessLang } : {}),
+          });
+        case "text":
+        case "empty":
+          return session.showNotice("notHeard");
+        case "denied":
+        case "failed":
+          return session.showNotice("micDenied");
+        case "unsupported":
+          return session.showNotice("micUnsupported");
+      }
+    },
+    [session, witnessLang],
+  );
+
+  // A witness may pause to think: wait longer before stopping, and allow a longer account.
+  const witnessRecorder = useRecorder({
+    mode: view?.mode.stt === "sarvam" ? "audio" : "browser",
+    locale: toSpeechLocale(witnessLang),
+    keepAudio: true,
+    silenceMs: 4_000,
+    maxMs: 180_000,
+    onResult: onWitnessRecorded,
+  });
+
   const micState: MicState =
-    recorder.status !== "idle" ? recorder.status : phase === "thinking" ? "thinking" : "idle";
+    recorder.status !== "idle" && micOwner === "turn"
+      ? recorder.status
+      : phase === "thinking"
+        ? "thinking"
+        : "idle";
+  const diaryMicState: MicState =
+    recorder.status !== "idle" && micOwner === "diary" ? recorder.status : "idle";
+
+  const toggleMain = useCallback(
+    (target: "turn" | "diary") => {
+      if (recorder.status === "listening") return recorder.stop();
+      if (recorder.status === "starting") return recorder.cancel();
+      speaker.stop();
+      micTarget.current = target;
+      setMicOwner(target);
+      (target === "turn" ? setTyping : setDiaryTyping)(false);
+      void recorder.start();
+    },
+    [recorder, speaker],
+  );
 
   const onMic = useCallback(() => {
     if (!view) return;
     if (view.state.isDemo) return void session.playDemo();
-    if (recorder.status === "listening") return recorder.stop();
-    if (recorder.status === "starting") return recorder.cancel();
+    toggleMain("turn");
+  }, [session, toggleMain, view]);
+
+  const onDiaryMic = useCallback(() => {
+    if (!view) return;
+    if (view.state.isDemo) return void session.noteDiary({});
+    toggleMain("diary");
+  }, [session, toggleMain, view]);
+
+  const onWitness = useCallback(() => {
+    if (!view) return;
+    if (view.state.isDemo) return void session.recordWitness({});
+    if (witnessRecorder.status === "listening") return witnessRecorder.stop();
+    if (witnessRecorder.status === "starting") return witnessRecorder.cancel();
     speaker.stop();
-    setTyping(false);
-    void recorder.start();
-  }, [recorder, session, speaker, view]);
+    void witnessRecorder.start();
+  }, [session, speaker, view, witnessRecorder]);
+
+  const onListen = useCallback(async () => {
+    if (speaker.playingKey === "summary") return speaker.stop();
+    setSummaryBusy(true);
+    const res = await evidenceApi.summary(caseId);
+    setSummaryBusy(false);
+    if (!res.ok) return session.showNotice("networkError");
+    speaker.play("summary", res.data.tts);
+  }, [caseId, session, speaker]);
+
+  // Leaving a tab mid-recording keeps what was said rather than recording out of sight.
+  useEffect(() => {
+    if (tab !== "gawah" && witnessRecorder.status === "listening") witnessRecorder.stop();
+    if (recorder.status === "listening") {
+      const owner = micOwner === "turn" ? "now" : "kagaz";
+      if (tab !== owner) recorder.stop();
+    }
+  }, [micOwner, recorder, tab, witnessRecorder]);
 
   // Arriving from the home screen: start listening, or greet the demo, straight away.
   useEffect(() => {
@@ -266,9 +362,49 @@ function CaseScreen({ caseId }: { caseId: string }) {
             onOpenScript={setScriptId}
           />
         ) : tab === "gawah" ? (
-          <GawahTab state={view.state} lang={lang} m={m} />
+          <GawahTab
+            state={view.state}
+            lang={lang}
+            m={m}
+            micState={witnessRecorder.status === "idle" ? "idle" : witnessRecorder.status}
+            startedAt={witnessRecorder.startedAt}
+            liveText={witnessRecorder.liveText}
+            analyser={witnessRecorder.analyser}
+            working={session.working === "witness"}
+            added={session.added}
+            notice={session.notice}
+            pickLanguage={
+              view.mode.stt === "browser" && !view.state.isDemo
+                ? { value: witnessLang, set: setWitnessLanguage }
+                : null
+            }
+            answering={thinking}
+            onRecord={onWitness}
+            onConfirm={(key, answer) => void session.answer(key, answer)}
+          />
         ) : (
-          <KagazTab state={view.state} lang={lang} m={m} />
+          <KagazTab
+            state={view.state}
+            lang={lang}
+            m={m}
+            micState={diaryMicState}
+            startedAt={recorder.startedAt}
+            liveText={recorder.liveText}
+            analyser={recorder.analyser}
+            working={session.working === "diary"}
+            added={session.added}
+            notice={session.notice}
+            typing={diaryTyping}
+            setTyping={setDiaryTyping}
+            onMic={onDiaryMic}
+            onType={(text) => void session.noteDiary({ text })}
+            listen={{
+              playing: speaker.playingKey === "summary",
+              busy: summaryBusy,
+              onPress: () => void onListen(),
+            }}
+            papersHref={`/case/${encodeURIComponent(caseId)}/papers`}
+          />
         )}
       </main>
 

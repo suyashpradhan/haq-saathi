@@ -168,10 +168,15 @@ const ReplyOutput = z.object({
 const numberTokens = (text: string) =>
   (text.match(/\d+(?:[.,]\d+)*/g) ?? []).map((t) => t.replace(/,/g, ""));
 
+/** True when every number in the text also appears in what the model was given. */
+export function onlyGivenNumbers(text: string, given: unknown): boolean {
+  const allowed = new Set(numberTokens(JSON.stringify(given)));
+  return numberTokens(text).every((t) => allowed.has(t));
+}
+
 /** Every number the model says must come from what we gave it (CLAUDE.md section 5.1). */
 export function numbersAreLocked(reply: { speech: string; display: string }, ctx: ReplyContext) {
-  const allowed = new Set(numberTokens(JSON.stringify(ctx)));
-  return numberTokens(`${reply.speech} ${reply.display}`).every((t) => allowed.has(t));
+  return onlyGivenNumbers(`${reply.speech} ${reply.display}`, ctx);
 }
 
 export async function composeReply(

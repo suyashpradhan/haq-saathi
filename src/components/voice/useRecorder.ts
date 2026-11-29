@@ -7,7 +7,8 @@ import { getRecognition, readTranscript, type Recognition } from "./speechRecogn
 export type RecorderMode = "audio" | "browser";
 
 export type RecordingResult =
-  | { kind: "audio"; blob: Blob }
+  /** With keepAudio in browser mode, the recording also carries the browser's transcript. */
+  | { kind: "audio"; blob: Blob; durationSec: number; text?: string }
   | { kind: "text"; text: string }
   | { kind: "empty" }
   | { kind: "denied" }
@@ -20,6 +21,16 @@ export type RecorderStatus = "idle" | "starting" | "listening";
 const SILENCE_MS = 2_500;
 const NO_SPEECH_MS = 10_000;
 const MAX_MS = 90_000;
+
+export type RecorderOptions = {
+  mode: RecorderMode;
+  locale: string;
+  onResult: (result: RecordingResult) => void;
+  /** Also keep the audio when the browser transcribes (a witness recording is evidence). */
+  keepAudio?: boolean;
+  silenceMs?: number;
+  maxMs?: number;
+};
 const SPEECH_LEVEL = 0.035;
 
 type Session = {
@@ -47,12 +58,10 @@ function release(s: Session) {
   void s.audioCtx?.close().catch(() => undefined);
 }
 
-export function useRecorder(opts: {
-  mode: RecorderMode;
-  locale: string;
-  onResult: (result: RecordingResult) => void;
-}) {
-  const { mode, locale } = opts;
+export function useRecorder(opts: RecorderOptions) {
+  const { mode, locale, keepAudio = false } = opts;
+  const silenceMs = opts.silenceMs ?? SILENCE_MS;
+  const maxMs = opts.maxMs ?? MAX_MS;
   const [status, setStatus] = useState<RecorderStatus>("idle");
   const [startedAt, setStartedAt] = useState<number | null>(null);
   const [liveText, setLiveText] = useState("");
@@ -71,6 +80,7 @@ export function useRecorder(opts: {
     cancelAnimationFrame(s.frame);
 
     let result: RecordingResult = forced ?? { kind: "empty" };
+    let blob: Blob | null = null;
     if (!forced && s.recorder) {
       const recorder = s.recorder;
       if (recorder.state !== "inactive") {
@@ -79,8 +89,8 @@ export function useRecorder(opts: {
           recorder.stop();
         });
       }
-      const blob = new Blob(s.chunks, { type: recorder.mimeType || "audio/webm" });
-      result = blob.size > 0 && s.heard ? { kind: "audio", blob } : { kind: "empty" };
+      const recorded = new Blob(s.chunks, { type: recorder.mimeType || "audio/webm" });
+      blob = recorded.size > 0 && s.heard ? recorded : null;
     }
     if (!forced && s.recognition) {
       const recognition = s.recognition;
@@ -94,6 +104,15 @@ export function useRecorder(opts: {
       });
       const text = `${s.words.final} ${s.words.interim}`.trim();
       result = text ? { kind: "text", text } : { kind: "empty" };
+    }
+    if (blob) {
+      const durationSec = Math.round((Date.now() - s.startedAt) / 1000);
+      result = {
+        kind: "audio",
+        blob,
+        durationSec,
+        ...(result.kind === "text" ? { text: result.text } : {}),
+      };
     }
 
     release(s);
@@ -125,7 +144,7 @@ export function useRecorder(opts: {
     if (session.current) return;
     const Recognition = getRecognition();
     const canRecord = typeof MediaRecorder !== "undefined" && !!navigator.mediaDevices;
-    if ((mode === "browser" && !Recognition) || (mode === "audio" && !canRecord)) {
+    if ((mode === "browser" && !Recognition) || ((mode === "audio" || keepAudio) && !canRecord)) {
       onResult.current({ kind: "unsupported" });
       return;
     }
@@ -152,7 +171,7 @@ export function useRecorder(opts: {
     } catch (err) {
       const denied = err instanceof DOMException && err.name === "NotAllowedError";
       // The browser's recognizer can still work without a level meter.
-      if (mode === "audio" || denied) {
+      if (mode === "audio" || keepAudio || denied) {
         session.current = null;
         setStatus("idle");
         onResult.current({ kind: denied ? "denied" : "failed" });
@@ -169,14 +188,15 @@ export function useRecorder(opts: {
       analyser.current = node;
     }
 
-    if (mode === "audio" && s.stream) {
+    if ((mode === "audio" || keepAudio) && s.stream) {
       const mimeType = pickMimeType();
       s.recorder = new MediaRecorder(s.stream, mimeType ? { mimeType } : undefined);
       s.recorder.ondataavailable = (e) => {
         if (e.data.size > 0) s.chunks.push(e.data);
       };
       s.recorder.start(250);
-    } else if (Recognition) {
+    }
+    if (mode === "browser" && Recognition) {
       const r = new Recognition();
       r.lang = locale;
       r.continuous = true;
@@ -213,9 +233,9 @@ export function useRecorder(opts: {
       }
       const elapsed = now - s.startedAt;
       if (
-        (s.heard && now - s.lastSound > SILENCE_MS) ||
+        (s.heard && now - s.lastSound > silenceMs) ||
         (!s.heard && elapsed > NO_SPEECH_MS) ||
-        elapsed > MAX_MS
+        elapsed > maxMs
       ) {
         void finish();
         return;
@@ -225,7 +245,7 @@ export function useRecorder(opts: {
     s.frame = requestAnimationFrame(tick);
     setStatus("listening");
     setStartedAt(s.startedAt);
-  }, [finish, locale, mode]);
+  }, [finish, keepAudio, locale, maxMs, mode, silenceMs]);
 
   useEffect(
     () => () => {

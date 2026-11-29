@@ -119,3 +119,22 @@ export const PhoneIcon = (p: IconProps) => (
     <path d="M5 4.5h3.5l1.5 4-2 1.5a11 11 0 0 0 6 6l1.5-2 4 1.5V19a1.5 1.5 0 0 1-1.5 1.5A15.5 15.5 0 0 1 3.5 6 1.5 1.5 0 0 1 5 4.5z" />
   </Icon>
 );
+export const PrintIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M7 8.5V3.5h10v5" />
+    <rect x="3.5" y="8.5" width="17" height="8" rx="1.5" />
+    <path d="M7 14h10v6.5H7z" />
+  </Icon>
+);
+export const ShareIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M4 20.5l1.3-4A8.5 8.5 0 1 1 8.6 19.4z" />
+    <path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 1a4 4 0 0 1-2-2l1-1-1-2z" />
+  </Icon>
+);
+export const BackIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M10 5.5 3.5 12l6.5 6.5" />
+    <path d="M4 12h16.5" />
+  </Icon>
+);

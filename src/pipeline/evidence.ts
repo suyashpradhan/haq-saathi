@@ -16,6 +16,7 @@ import { providersFor, type PipelineDeps } from "./deps";
 
 type Heard = { text: string; language: Language; fixtureId?: string };
 type NoSpeech = { ok: false; reason: "no_speech"; sttError: SttErrorKind; message: string };
+type NoRecording = { ok: false; reason: "no_recording" };
 
 async function hear(
   deps: PipelineDeps,
@@ -48,8 +49,8 @@ export type EvidenceOutcome<T> = {
 
 export type WitnessInput = {
   caseId: string;
-  /** The original recording. Hashed as received and never edited. */
-  audio: AudioInput;
+  /** The original recording, hashed as received and never edited. Only a demo case may omit it. */
+  audio?: AudioInput;
   durationSec: number;
   /** When the browser transcribed it itself. */
   text?: string;
@@ -60,12 +61,19 @@ export type WitnessInput = {
 export async function runWitness(
   deps: PipelineDeps,
   input: WitnessInput,
-): Promise<EvidenceOutcome<WitnessRecord> | NoSpeech> {
+): Promise<EvidenceOutcome<WitnessRecord> | NoSpeech | NoRecording> {
   const before = reduceCase(input.caseId, deps.store.load(input.caseId));
+  if (!input.audio && !before.isDemo) return { ok: false, reason: "no_recording" };
   const now = caseNow(before, deps.realNow());
   const witnessId = nextId("w", before.witnesses.length);
-  const heard = await hear(deps, before, input, `witness:${before.witnesses.length}`);
+  const fixtureKey = `witness:${before.witnesses.length}`;
+  const heard = await hear(deps, before, input, fixtureKey);
   if ("ok" in heard) return heard;
+  const durationSec = input.audio
+    ? input.durationSec
+    : (deps.fixtures.transcripts.get(fixtureKey)?.durationSec ?? input.durationSec);
+  // The demo has no microphone recording: its bundled sample is what gets fingerprinted.
+  const hashed = input.audio?.bytes ?? new TextEncoder().encode(heard.text);
 
   const transcript = redactSensitive(heard.text).text;
   const extracted = await extractWitness(providersFor(deps, before).llm, {
@@ -80,8 +88,9 @@ export async function runWitness(
       payload: {
         witnessId,
         recordedAt: at,
-        durationSec: input.durationSec,
-        sha256: createHash("sha256").update(input.audio.bytes).digest("hex"),
+        durationSec,
+        sha256: createHash("sha256").update(hashed).digest("hex"),
+        ...(input.audio ? {} : { audioIsSample: true }),
         language: heard.language,
         // If the LLM is down the recording and its words are still kept.
         transcript: extracted.ok ? extracted.output.transcriptClean || transcript : transcript,

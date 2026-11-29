@@ -3,10 +3,22 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { FactKey } from "@/domain/facts";
 import type { MessageKey } from "@/i18n";
-import { api, type ApiResult, type CaseView, type TtsSource, type TurnView } from "../client/api";
+import {
+  api,
+  evidenceApi,
+  type ApiResult,
+  type CaseView,
+  type EvidenceInput,
+  type EvidenceView,
+  type TtsSource,
+  type TurnView,
+} from "../client/api";
 
 export type Phase = "loading" | "ready" | "thinking" | "failed";
 export type Notice = { key: MessageKey; id: number };
+export type Working = "witness" | "diary" | null;
+/** What the last witness or diary note added, for the "Case mein jod diya" line. */
+export type Added = { kind: "witness" | "diary"; id: string; facts: EvidenceView["factsChanged"] };
 
 const NOTICE_MS = 6_000;
 
@@ -20,6 +32,8 @@ export function useCaseSession(caseId: string, onReply: (turn: TurnView) => void
   const [notice, setNotice] = useState<Notice | null>(null);
   const [pendingText, setPendingText] = useState<string | null>(null);
   const [voices, setVoices] = useState<Record<string, TtsSource>>({});
+  const [working, setWorking] = useState<Working>(null);
+  const [added, setAdded] = useState<Added | null>(null);
   const onReplyRef = useRef(onReply);
 
   useEffect(() => {
@@ -92,6 +106,35 @@ export function useCaseSession(caseId: string, onReply: (turn: TurnView) => void
     [showNotice, view?.state.isDemo],
   );
 
+  const evidence = useCallback(
+    async (kind: "witness" | "diary", input: EvidenceInput) => {
+      setWorking(kind);
+      const res = await evidenceApi[kind](caseId, input);
+      setWorking(null);
+      if (!res.ok) {
+        const demoOver = res.kind === "not_heard" && view?.state.isDemo && !input.blob;
+        showNotice(
+          demoOver
+            ? "demoNoMore"
+            : res.kind === "network" || res.kind === "error"
+              ? "networkError"
+              : "notHeard",
+        );
+        return;
+      }
+      const r = res.data;
+      setView({
+        caseId: r.caseId,
+        state: r.state,
+        evaluation: r.evaluation,
+        question: r.question,
+        mode: r.mode,
+      });
+      setAdded({ kind, id: r.recordId, facts: r.factsChanged });
+    },
+    [caseId, showNotice, view?.state.isDemo],
+  );
+
   const language = view?.state.preferredLanguage ?? undefined;
 
   return {
@@ -100,7 +143,12 @@ export function useCaseSession(caseId: string, onReply: (turn: TurnView) => void
     notice,
     pendingText,
     voices,
+    working,
+    added,
     showNotice,
+    recordWitness: (input: EvidenceInput) => evidence("witness", input),
+    noteDiary: (input: EvidenceInput) =>
+      evidence("diary", { ...(language ? { language } : {}), ...input }),
     reload: load,
     sayText: (text: string, mode: "text" | "voice") =>
       run(() => api.sayText(caseId, text, mode, language), text),

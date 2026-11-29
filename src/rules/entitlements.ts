@@ -156,6 +156,15 @@ export const CPA_OWNER_DRIVER = {
   baseUrgency: "low",
   verifyWithLegalAid: false,
   maxCover: 1_500_000,
+  /** For the claim letter: what the insurer will usually ask for besides the policy. */
+  claimDocuments: [
+    lt("FIR की कॉपी", "Copy of the FIR"),
+    lt(
+      "सरकारी डॉक्टर का विकलांगता प्रमाण पत्र (या मृत्यु प्रमाण पत्र)",
+      "Disability certificate from a government doctor (or death certificate)",
+    ),
+    lt("अस्पताल के कागज़", "Hospital papers"),
+  ],
 } as const satisfies EntitlementMeta & Record<string, unknown>;
 
 export const PMSBY = {
@@ -171,6 +180,22 @@ export const PMSBY = {
   baseUrgency: "low",
   verifyWithLegalAid: false,
   premiumPerYear: 20,
+  /** The bank's PMSBY claim-cum-discharge form lists these (jansuraksha.gov.in). */
+  claimDocuments: {
+    always: [
+      lt("PMSBY क्लेम फ़ॉर्म (बैंक शाखा से)", "PMSBY claim-cum-discharge form (from the bank branch)"),
+      lt("बैंक पासबुक (PMSBY की कटौती वाली)", "Bank passbook (showing the PMSBY debit)"),
+      lt("FIR या पंचनामा", "FIR or panchnama"),
+    ],
+    disability: [
+      lt("सिविल सर्जन का विकलांगता प्रमाण पत्र", "Disability certificate from the Civil Surgeon"),
+      lt("अस्पताल की डिस्चार्ज समरी", "Hospital discharge summary"),
+    ],
+    death: [
+      lt("मृत्यु प्रमाण पत्र", "Death certificate"),
+      lt("पोस्ट-मॉर्टम रिपोर्ट", "Post-mortem report"),
+    ],
+  },
   ageRange: { min: 18, max: 70 },
   amounts: { deathOrTotalDisability: 200_000, partialDisability: 100_000 },
 } as const satisfies EntitlementMeta & Record<string, unknown>;

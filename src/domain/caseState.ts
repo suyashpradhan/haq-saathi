@@ -22,6 +22,7 @@ export type WitnessRecord = {
   recordedAt: string;
   durationSec: number;
   sha256: string;
+  audioIsSample?: boolean;
   language: Language;
   transcript: string;
   translationEn: string;

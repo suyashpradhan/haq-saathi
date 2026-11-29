@@ -7,7 +7,10 @@ import type { Language } from "@/domain/language";
 import {
   CaseResponse,
   CreateCaseResponse,
+  DocumentsResponse,
   ErrorResponse,
+  EvidenceResponse,
+  SummaryResponse,
   TranscribeResponse,
   TtsView,
   TurnResponse,
@@ -18,6 +21,17 @@ export type CaseView = WithState<z.infer<typeof CaseResponse>>;
 export type TurnView = WithState<z.infer<typeof TurnResponse>>;
 export type CreatedCase = WithState<z.infer<typeof CreateCaseResponse>>;
 export type TtsSource = z.infer<typeof TtsView>;
+export type EvidenceView = WithState<z.infer<typeof EvidenceResponse>>;
+export type DocumentsView = WithState<z.infer<typeof DocumentsResponse>>;
+export type SummaryView = z.infer<typeof SummaryResponse>;
+
+/** A witness or diary recording: audio for the speech service, text when the browser heard it. */
+export type EvidenceInput = {
+  blob?: Blob;
+  text?: string;
+  durationSec?: number;
+  language?: Language;
+};
 
 export type ApiFailure = { ok: false; kind: "not_heard" | "use_browser" | "network" | "error" };
 export type ApiResult<T> = { ok: true; data: T } | ApiFailure;
@@ -81,6 +95,36 @@ export const api = {
     typed(await call("/api/turn", json({ caseId, inputMode: "demo" }), TurnResponse)),
   confirm: async (caseId: string, factKey: FactKey, answer: "yes" | "no") =>
     typed(await call("/api/confirm", json({ caseId, factKey, answer }), TurnResponse)),
+};
+
+function evidenceBody(caseId: string, input: EvidenceInput): RequestInit {
+  if (!input.blob) {
+    return json({
+      caseId,
+      ...(input.text ? { text: input.text } : {}),
+      ...(input.language ? { language: input.language } : {}),
+      durationSec: input.durationSec ?? 0,
+    });
+  }
+  const form = new FormData();
+  form.set("caseId", caseId);
+  form.set("durationSec", String(input.durationSec ?? 0));
+  if (input.text) form.set("text", input.text);
+  if (input.language) form.set("language", input.language);
+  form.set("audio", input.blob, input.blob.type.includes("mp4") ? "speech.m4a" : "speech.webm");
+  return { method: "POST", body: form };
+}
+
+export const evidenceApi = {
+  /** With no blob or text in a demo case, the next bundled witness or diary note plays. */
+  witness: async (caseId: string, input: EvidenceInput) =>
+    typed(await call("/api/witness", evidenceBody(caseId, input), EvidenceResponse)),
+  diary: async (caseId: string, input: EvidenceInput) =>
+    typed(await call("/api/diary", evidenceBody(caseId, input), EvidenceResponse)),
+  summary: (caseId: string, language?: Language) =>
+    call("/api/summary", json({ caseId, ...(language ? { language } : {}) }), SummaryResponse),
+  documents: async (caseId: string, uiLanguage: "hi" | "en") =>
+    typed(await call("/api/documents", json({ caseId, uiLanguage }), DocumentsResponse)),
 };
 
 /** Voice for any text: an audio clip when a speech service is set up, else the browser's voice. */

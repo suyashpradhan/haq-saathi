@@ -114,3 +114,15 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
+/* Claim papers print as plain black on white A4, one paper per page. */
+@media print {
+  @page {
+    size: A4;
+    margin: 16mm 14mm;
+  }
+  body {
+    background: #fff;
+    color: #000;
+  }
+}

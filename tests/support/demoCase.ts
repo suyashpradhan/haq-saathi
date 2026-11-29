@@ -1,6 +1,6 @@
-import { demoStoryStart, RAMESH_TURNS, RAMESH_WITNESS } from "@/demo";
+import { demoStoryStart, RAMESH_DIARY, RAMESH_TURNS, RAMESH_WITNESS } from "@/demo";
 import type { CaseState } from "@/domain/caseState";
-import { createCase, runTurn, runWitness, viewCase } from "@/pipeline";
+import { createCase, runDiary, runTurn, runWitness, viewCase } from "@/pipeline";
 import type { Evaluation } from "@/rules/types";
 import { keylessDeps } from "../pipeline/support";
 
@@ -22,4 +22,21 @@ export async function rameshAfterWitness(): Promise<{ state: CaseState; evaluati
   const view = viewCase(env.deps, caseId);
   env.close();
   return { state: view.state, evaluation: view.evaluation };
+}
+
+/** The whole demo: six turns, the witness (as the demo plays it, with no recording), two diary notes. */
+export async function rameshFullStory() {
+  const env = keylessDeps();
+  const { caseId } = await createCase(env.deps, { demo: { storyStart: demoStoryStart() } });
+  for (const turn of RAMESH_TURNS) {
+    env.at(turn.atMinute);
+    await runTurn(env.deps, { caseId, inputMode: "demo" });
+  }
+  env.at(RAMESH_WITNESS[0].atMinute);
+  await runWitness(env.deps, { caseId, durationSec: RAMESH_WITNESS[0].durationSec });
+  for (const d of RAMESH_DIARY) {
+    env.at(d.atMinute);
+    await runDiary(env.deps, { caseId });
+  }
+  return { env, caseId };
 }

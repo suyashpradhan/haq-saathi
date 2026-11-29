@@ -2,6 +2,7 @@ import type { DemoFixtures } from "@/providers/select";
 import type { FixtureTranscript } from "@/providers/stt";
 import { RAMESH_DIARY, RAMESH_WITNESS } from "./evidence";
 import { DEMO_STORY_START, RAMESH_TURNS } from "./ramesh";
+import { RAMESH_SUMMARY } from "./summary";
 
 /**
  * Keyless demo mode: the Ramesh case as bundled transcripts (by position) and
@@ -22,13 +23,19 @@ function build(): DemoFixtures {
     }
   });
   RAMESH_WITNESS.forEach((w, i) => {
-    transcripts.set(`witness:${i}`, { id: w.id, text: w.transcript, language: w.language });
+    transcripts.set(`witness:${i}`, {
+      id: w.id,
+      text: w.transcript,
+      language: w.language,
+      durationSec: w.durationSec,
+    });
     answers.set(`witness:${w.id}`, w.output);
   });
   RAMESH_DIARY.forEach((d, i) => {
     transcripts.set(`diary:${i}`, { id: d.id, text: d.transcript, language: d.language });
     answers.set(`extract:${d.id}`, d.extraction);
   });
+  answers.set(RAMESH_SUMMARY.key, RAMESH_SUMMARY.output);
   return { transcripts, answers };
 }
 
@@ -36,3 +43,4 @@ export const DEMO_FIXTURES: DemoFixtures = build();
 export const demoStoryStart = () => new Date(DEMO_STORY_START);
 export { DEMO_STORY_START, RAMESH_TURNS } from "./ramesh";
 export { RAMESH_DIARY, RAMESH_WITNESS } from "./evidence";
+export { RAMESH_SUMMARY } from "./summary";
