@@ -52,7 +52,7 @@ export function UrgentCard({
         className={`animate-rise shadow-card flex items-center gap-3 rounded-2xl px-4 py-2.5 text-white ${critical ? "bg-urgent" : "bg-maybe"}`}
       >
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold text-white/90">
+          <p className="truncate text-sm font-semibold text-white">
             {countdown ? (
               <>
                 <ClockIcon className="mr-1 inline size-4 align-[-2px]" />
@@ -86,12 +86,12 @@ export function UrgentCard({
         <div className="min-w-0">
           <h2
             id="urgent-title"
-            className="text-base font-semibold tracking-wide text-white/90 uppercase"
+            className="text-base font-semibold tracking-wide text-white uppercase"
           >
             {m.urgentTitle}
           </h2>
           {countdown ? (
-            <p className="mt-1.5 inline-flex items-start gap-1.5 rounded-xl bg-white/15 px-3 py-1.5 text-base leading-snug font-semibold">
+            <p className="mt-1.5 inline-flex items-start gap-1.5 rounded-xl bg-black/20 px-3 py-1.5 text-base leading-snug font-semibold">
               <ClockIcon className="mt-0.5 size-5 shrink-0" />
               <span aria-live="polite">{countdown}</span>
             </p>

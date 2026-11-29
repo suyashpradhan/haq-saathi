@@ -18,8 +18,16 @@ const MAX_AUDIO_BYTES = 10 * 1024 * 1024;
 const SORRY = "Kuch gadbad ho gayi. Thodi der mein phir koshish kijiye.";
 export const NOT_HEARD = "Kuch sunai nahi diya, phir se boliye.";
 
-function errorJson(status: number, error: string, message: string): Response {
-  return Response.json({ error, message }, { status });
+export type ErrorBody = { status: number; body: { error: string; message: string } };
+
+/** Any thrown failure as a calm status and message; the details go to the server log. */
+export function errorBody(e: unknown): ErrorBody {
+  if (e instanceof BadRequestError)
+    return { status: 400, body: { error: "bad_request", message: e.message } };
+  if (e instanceof CaseNotFoundError)
+    return { status: 404, body: { error: "case_not_found", message: "Yeh case nahi mila." } };
+  console.error("[api]", e);
+  return { status: 500, body: { error: "server_error", message: SORRY } };
 }
 
 /** Runs a handler and turns every failure into a calm JSON error. */
@@ -27,11 +35,8 @@ export async function handle(fn: () => Promise<Response>): Promise<Response> {
   try {
     return await fn();
   } catch (e) {
-    if (e instanceof BadRequestError) return errorJson(400, "bad_request", e.message);
-    if (e instanceof CaseNotFoundError)
-      return errorJson(404, "case_not_found", "Yeh case nahi mila.");
-    console.error("[api]", e);
-    return errorJson(500, "server_error", SORRY);
+    const { status, body } = errorBody(e);
+    return Response.json(body, { status });
   }
 }
 

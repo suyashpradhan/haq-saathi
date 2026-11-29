@@ -25,7 +25,7 @@ export function LanguageToggle({
       <button
         type="button"
         lang={other.lang}
-        aria-label={other.label}
+        aria-label={`${other.short} ${other.label}`}
         onClick={() => onChange(other.lang)}
         className="press border-line bg-surface text-ink min-h-11 min-w-11 rounded-full border px-3 text-base font-semibold"
       >

@@ -48,7 +48,7 @@ export class OpenAILLM implements LLM {
           response_format: { type: "json_object" },
           max_completion_tokens: prompt.maxTokens ?? DEFAULT_MAX_TOKENS,
         }),
-        signal: AbortSignal.timeout(this.timeoutMs),
+        signal: AbortSignal.timeout(prompt.timeoutMs ?? this.timeoutMs),
       });
     } catch (e) {
       const timedOut = e instanceof DOMException && e.name === "TimeoutError";

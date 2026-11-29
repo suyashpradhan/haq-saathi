@@ -34,7 +34,11 @@ export type Outcome = {
   question: QuestionView | null;
   reply: Reply & { language: Language };
   tts: TtsResult;
+  /** Live services that failed this turn and were replaced by a fallback, for the mode chip. */
+  fallbacks: Fallback[];
 };
+
+export type Fallback = "llm" | "voice";
 
 export const DEFAULT_LANGUAGE: Language = "hinglish";
 
@@ -53,9 +57,11 @@ export async function planAndReply(args: {
   distressLevel: DistressLevel;
   understood: boolean;
   fixtureId?: string;
+  /** What is left of the turn's time budget for phrasing the reply. */
+  replyTimeoutMs?: number;
 }): Promise<{
   saathiEvent: DomainEventInput;
-  outcome: Omit<Outcome, "caseId" | "tts" | "state"> & { stateAfter: CaseState };
+  outcome: Omit<Outcome, "caseId" | "tts" | "state" | "fallbacks"> & { stateAfter: CaseState };
 }> {
   const { after, now } = args;
   const evaluationBefore = evaluate(args.before, now);
@@ -77,6 +83,7 @@ export async function planAndReply(args: {
     args.providers.llm,
     ctx,
     args.fixtureId ? `reply:${args.fixtureId}:${planned?.factKey ?? "none"}` : undefined,
+    args.replyTimeoutMs,
   );
 
   const saathiTurns = after.turns.filter((t) => t.role === "saathi").length;
@@ -123,5 +130,6 @@ export async function commit(
   store.append(caseId, [...events, planned.saathiEvent]);
   const { stateAfter, ...rest } = planned.outcome;
   const tts = await providers.tts.speak(rest.reply.speech, rest.reply.language);
-  return { caseId, state: stateAfter, ...rest, tts };
+  const fallbacks: Fallback[] = tts.kind === "browser" && tts.reason ? ["voice"] : [];
+  return { caseId, state: stateAfter, ...rest, tts, fallbacks };
 }

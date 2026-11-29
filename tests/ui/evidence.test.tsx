@@ -35,10 +35,10 @@ beforeAll(async () => {
 });
 afterAll(() => close());
 
-function gawah(onConfirm = vi.fn(), onRecord = vi.fn()) {
+function gawah(onConfirm = vi.fn(), onRecord = vi.fn(), state = ramesh.state) {
   wrap(
     <GawahTab
-      state={ramesh.state}
+      state={state}
       lang="hi"
       m={m}
       micState="idle"
@@ -58,10 +58,15 @@ function gawah(onConfirm = vi.fn(), onRecord = vi.fn()) {
 }
 
 describe("Gawah tab", () => {
-  it("offers the bundled witness in a demo, as one big button", () => {
-    const { onRecord } = gawah();
+  it("offers the bundled witness in a demo as one big button, until it has played", () => {
+    const { onRecord } = gawah(vi.fn(), vi.fn(), { ...ramesh.state, witnesses: [] });
     fireEvent.click(screen.getByRole("button", { name: m.gawahDemo }));
     expect(onRecord).toHaveBeenCalledOnce();
+  });
+
+  it("hides the demo witness button once the bundled witness is in the case", () => {
+    gawah();
+    expect(screen.queryByRole("button", { name: m.gawahDemo })).not.toBeInTheDocument();
   });
 
   it("shows the account, its translation, the vehicle and what joined the case", () => {

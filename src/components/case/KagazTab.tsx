@@ -7,6 +7,7 @@ import { FACT_KEYS } from "@/domain/facts";
 import type { Messages, UiLanguage } from "@/i18n";
 import { formatFactValue } from "@/i18n/factValue";
 import { formatIstDateTime } from "@/i18n/format";
+import { DEMO_COUNTS } from "@/demo/script";
 import { MicButton, type MicState } from "../MicButton";
 import { KeyboardIcon, PaperIcon, SpeakerIcon, StopIcon } from "../ui/icons";
 import { factLabel } from "./GawahTab";
@@ -71,6 +72,8 @@ export function KagazTab(p: KagazProps) {
   const { state, m, lang, micState } = p;
   const listening = micState === "listening";
   const label = state.isDemo ? m.kagazDiaryDemo : listening ? m.micStop : m.kagazDiary;
+  // Once the demo's bundled notes are used up, its play button has nothing left to play.
+  const canNote = !state.isDemo || state.diary.length < DEMO_COUNTS.diary;
 
   return (
     <div className="flex flex-col gap-4 px-4 py-5">
@@ -95,29 +98,31 @@ export function KagazTab(p: KagazProps) {
         </span>
       </button>
 
-      <section className="bg-surface rounded-card shadow-card flex flex-col items-center gap-2 p-5 text-center">
-        <MicButton
-          size="dock"
-          label={label}
-          state={p.working ? "thinking" : micState}
-          variant={state.isDemo ? "play" : "mic"}
-          onPress={p.onMic}
-        />
-        <p aria-hidden="true" className="text-xl font-bold">
-          {label}
-        </p>
-        {!state.isDemo ? <p className="text-ink-soft text-base">{m.kagazDiaryHint}</p> : null}
-        {!state.isDemo && !listening && !p.typing ? (
-          <button
-            type="button"
-            onClick={() => p.setTyping(true)}
-            className="press text-ink-soft hover:text-ink inline-flex min-h-12 items-center gap-2 rounded-xl px-3 text-base"
-          >
-            <KeyboardIcon className="size-6" />
-            {m.typeInstead}
-          </button>
-        ) : null}
-      </section>
+      {canNote ? (
+        <section className="bg-surface rounded-card shadow-card flex flex-col items-center gap-2 p-5 text-center">
+          <MicButton
+            size="dock"
+            label={label}
+            state={p.working ? "thinking" : micState}
+            variant={state.isDemo ? "play" : "mic"}
+            onPress={p.onMic}
+          />
+          <p aria-hidden="true" className="text-xl font-bold">
+            {label}
+          </p>
+          {!state.isDemo ? <p className="text-ink-soft text-base">{m.kagazDiaryHint}</p> : null}
+          {!state.isDemo && !listening && !p.typing ? (
+            <button
+              type="button"
+              onClick={() => p.setTyping(true)}
+              className="press text-ink-soft hover:text-ink inline-flex min-h-12 items-center gap-2 rounded-xl px-3 text-base"
+            >
+              <KeyboardIcon className="size-6" />
+              {m.typeInstead}
+            </button>
+          ) : null}
+        </section>
+      ) : null}
 
       {p.typing && !state.isDemo ? (
         <TypeBox
@@ -154,9 +159,11 @@ export function KagazTab(p: KagazProps) {
         <p className="text-ink-soft mt-2 text-lg leading-snug">{m.packBody}</p>
         <Link
           href={p.papersHref}
-          className="press bg-primary mt-4 flex min-h-14 items-center justify-center rounded-2xl text-lg font-bold text-white"
+          className={`press bg-primary mt-4 flex min-h-14 items-center justify-center rounded-2xl text-lg font-bold text-white ${
+            p.working ? "" : state.documents.length > 0 ? "animate-rise" : ""
+          }`}
         >
-          {m.packMake}
+          {state.documents.length > 0 ? m.demoOpenPapers : m.packMake}
         </Link>
       </section>
 

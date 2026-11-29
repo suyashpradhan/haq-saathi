@@ -5,6 +5,7 @@ import type { Language } from "@/domain/language";
 import type { Messages } from "@/i18n";
 import type { TtsSource } from "../client/api";
 import { SpeakButton } from "../ui/SpeakButton";
+import type { Progress } from "./useCaseSession";
 
 type ConversationProps = {
   greeting: { text: string; language: Language };
@@ -12,6 +13,10 @@ type ConversationProps = {
   voices: Record<string, TtsSource>;
   pendingText: string | null;
   thinking: boolean;
+  /** How far the turn has got, for the waiting card's words. */
+  progress?: Progress;
+  /** The words are still appearing; the waiting card comes after. */
+  typing?: boolean;
   m: Messages;
 };
 
@@ -70,8 +75,16 @@ export function Conversation({
   voices,
   pendingText,
   thinking,
+  progress = null,
+  typing = false,
   m,
 }: ConversationProps) {
+  const stage =
+    progress === "understood"
+      ? m.stageChecking
+      : progress === "sending" && !pendingText
+        ? m.stageHearing
+        : m.thinking;
   return (
     <ol className="flex flex-col gap-3" aria-label={m.saathi}>
       <Bubble id="greeting" role="saathi" text={greeting.text} language={greeting.language} m={m} />
@@ -88,15 +101,21 @@ export function Conversation({
       ))}
       {pendingText ? (
         <li className="flex justify-end">
-          <p className="bg-primary/80 max-w-[88%] rounded-3xl rounded-br-md px-4 py-3 text-lg text-white">
+          <p className="bg-primary/80 max-w-[88%] rounded-3xl rounded-br-md px-4 py-3 text-lg leading-relaxed text-white">
             {pendingText}
+            {typing ? (
+              <span
+                aria-hidden="true"
+                className="ml-0.5 inline-block h-5 w-0.5 animate-pulse bg-white align-middle"
+              />
+            ) : null}
           </p>
         </li>
       ) : null}
-      {thinking ? (
+      {thinking && !typing ? (
         <li className="flex justify-start" aria-live="polite">
           <div className="bg-surface shadow-card w-3/4 rounded-3xl rounded-bl-md px-4 py-4">
-            <p className="text-primary text-base font-semibold">{m.thinking}</p>
+            <p className="text-primary text-base font-semibold">{stage}</p>
             <div aria-hidden="true" className="mt-2 space-y-2">
               <div className="bg-line animate-shimmer h-4 rounded-full" />
               <div className="bg-line animate-shimmer h-4 w-2/3 rounded-full [animation-delay:200ms]" />

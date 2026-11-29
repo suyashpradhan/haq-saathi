@@ -113,6 +113,23 @@ export const TurnResponse = CaseResponse.extend({
   factsChanged: z.array(FactChange),
   reply: ReplyView,
   tts: TtsView,
+  /** Live services that failed this turn; the page shows a fallback chip. */
+  fallbacks: z.array(z.enum(["llm", "voice"])).default([]),
+});
+
+export const TurnProgressEvent = z.discriminatedUnion("stage", [
+  z.object({ type: z.literal("progress"), stage: z.literal("heard"), text: z.string(), language: Language }),
+  z.object({
+    type: z.literal("progress"),
+    stage: z.literal("understood"),
+    factsChanged: z.number().int().nonnegative(),
+  }),
+]);
+
+export const StreamResultLine = z.object({
+  type: z.literal("result"),
+  status: z.number().int(),
+  body: z.unknown(),
 });
 
 export const TranscribeResponse = z.discriminatedUnion("ok", [

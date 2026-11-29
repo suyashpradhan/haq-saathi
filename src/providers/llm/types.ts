@@ -7,6 +7,8 @@ export type LlmPrompt = {
   system: string;
   user: string;
   maxTokens?: number;
+  /** A tighter limit for this call, so a slow answer falls back to a template in time. */
+  timeoutMs?: number;
   /** Demo mode only: which cached answer the fixture provider returns. */
   fixtureKey?: string;
 };

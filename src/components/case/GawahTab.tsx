@@ -2,6 +2,7 @@
 
 import { useState, type RefObject } from "react";
 import type { CaseState, WitnessRecord } from "@/domain/caseState";
+import { DEMO_COUNTS } from "@/demo/script";
 import { FACT_KEYS, type FactKey } from "@/domain/facts";
 import type { Language } from "@/domain/language";
 import { t, type Messages, type UiLanguage } from "@/i18n";
@@ -52,44 +53,47 @@ export function GawahTab(p: GawahProps) {
   const { state, m, micState } = p;
   const listening = micState === "listening";
   const label = state.isDemo ? m.gawahDemo : listening ? m.gawahStop : m.gawahRecord;
+  const canRecord = !state.isDemo || state.witnesses.length < DEMO_COUNTS.witnesses;
 
   return (
     <div className="flex flex-col gap-4 px-4 py-5">
       <h2 className="text-2xl font-bold">{m.gawahTitle}</h2>
 
-      <section className="bg-surface rounded-card shadow-card flex flex-col items-center gap-3 p-5 text-center">
-        <p className="text-lg leading-snug">{m.gawahGuide}</p>
-        {p.pickLanguage && !listening ? (
-          <fieldset className="w-full">
-            <legend className="text-ink-soft mb-2 text-base">{m.gawahLanguage}</legend>
-            <div className="bg-canvas grid grid-cols-3 gap-1 rounded-2xl p-1">
-              {WITNESS_LANGUAGES.map((l) => (
-                <button
-                  key={l.id}
-                  type="button"
-                  aria-pressed={p.pickLanguage?.value === l.id}
-                  onClick={() => p.pickLanguage?.set(l.id)}
-                  lang={l.id}
-                  className={`press min-h-12 rounded-xl text-lg font-semibold ${
-                    p.pickLanguage?.value === l.id ? "bg-primary text-white" : "text-ink"
-                  }`}
-                >
-                  {l.label}
-                </button>
-              ))}
-            </div>
-          </fieldset>
-        ) : null}
-        <MicButton
-          label={label}
-          state={p.working ? "thinking" : micState}
-          variant={state.isDemo ? "play" : "mic"}
-          onPress={p.onRecord}
-        />
-        <p aria-hidden="true" className="text-xl font-bold">
-          {label}
-        </p>
-      </section>
+      {canRecord ? (
+        <section className="bg-surface rounded-card shadow-card flex flex-col items-center gap-3 p-5 text-center">
+          <p className="text-lg leading-snug">{m.gawahGuide}</p>
+          {p.pickLanguage && !listening ? (
+            <fieldset className="w-full">
+              <legend className="text-ink-soft mb-2 text-base">{m.gawahLanguage}</legend>
+              <div className="bg-canvas grid grid-cols-3 gap-1 rounded-2xl p-1">
+                {WITNESS_LANGUAGES.map((l) => (
+                  <button
+                    key={l.id}
+                    type="button"
+                    aria-pressed={p.pickLanguage?.value === l.id}
+                    onClick={() => p.pickLanguage?.set(l.id)}
+                    lang={l.id}
+                    className={`press min-h-12 rounded-xl text-lg font-semibold ${
+                      p.pickLanguage?.value === l.id ? "bg-primary text-white" : "text-ink"
+                    }`}
+                  >
+                    {l.label}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+          ) : null}
+          <MicButton
+            label={label}
+            state={p.working ? "thinking" : micState}
+            variant={state.isDemo ? "play" : "mic"}
+            onPress={p.onRecord}
+          />
+          <p aria-hidden="true" className="text-xl font-bold">
+            {label}
+          </p>
+        </section>
+      ) : null}
 
       {listening ? (
         <ListeningPanel

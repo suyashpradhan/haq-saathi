@@ -78,6 +78,10 @@ flowchart TD
 | D21 | **The demo witness hashes its bundled transcript and is marked as a sample** | The demo has no real recording, but the hash and the "never edited" story should still be visible. Marking it `audioIsSample` keeps the record honest; a live witness without audio is refused | Fake an audio file; skip the hash in demo | The demo hash is of text, and the card says so |
 | D22 | **Witness recording keeps the raw audio alongside browser speech recognition** | Browser recognition gives no audio, but the hash must be of what was actually said. MediaRecorder runs in parallel; the witness gets longer pauses (4 s) and up to 3 minutes | Hash the transcript only | Two capture paths on one mic; the recogniser language must be picked for the witness in browser mode |
 | D23 | **Each visit to the claim papers regenerates the pack and logs `DocumentGenerated` events** | Papers always match the latest facts, and the audit trail shows what was printed and when | Cache the pack | Repeat visits add events and timeline entries (grouped by time in the timeline) |
+| D24 | **The demo director reads its progress from the case state, not from a timer** | Turns played, witnesses, diary notes and papers are already in the event log, so a reload, a "Next" tap or auto play all resume at the right step | A client-side step counter | The demo script (`src/demo/script.ts`) must match the bundled fixture counts |
+| D25 | **`/api/turn` streams NDJSON progress when asked (`Accept: application/x-ndjson`)** | The family sees their own words within a second of STT, then "checking", long before the reply is ready. Plain JSON stays for scripts and tests | Server-sent events; no progress | The client reads a small line protocol; a stream that ends without a result counts as a network error |
+| D26 | **The reply LLM gets what is left of a 4-second turn budget, then falls back to the template** | Speed matters more than polish for someone in a corridor. Facts and rules are already done; only the phrasing waits | Wait for the LLM however long it takes | A slow provider gives the plainer template reply; stage timings are logged as `[turn]` lines |
+| D27 | **Every fallback is visible: "Demo voice" with no keys, "Backup on" when a live provider failed this session** | The family and a judge should know when the app is running on its backup path, without an error screen | Silent fallback | One more chip in a tight header |
 
 ## 6. The turn, step by step
 
@@ -92,7 +96,7 @@ flowchart TD
 9. Reply composer phrases the response with locked numbers; templated fallback if the LLM fails.
 10. TTS speaks; UI updates cards, clocks, and the urgent action.
 
-Latency target: under 4 seconds per turn in live mode.
+Latency target: under 4 seconds per turn in live mode. The route streams progress lines (`heard` with the redacted transcript after step 3, `understood` after step 5) and then the result, so the screen shows the family's words while the rest runs. The reply LLM gets the time left in the budget minus a reserve for the voice (D26). Live turns log stage timings (`sttMs`, `extractMs`, `replyMs`, `ttsMs`, `totalMs`).
 
 ## 7. Failure modes and what the user sees
 
@@ -103,7 +107,12 @@ Latency target: under 4 seconds per turn in live mode.
 | LLM invalid JSON twice | Keep transcript, templated reply, ask a simpler question |
 | LLM down | Fixture/templated replies; rules and clocks still work |
 | TTS down | Browser speechSynthesis |
-| Mic permission denied | Short visual explainer + typing fallback |
+| Mic permission denied | Short visual explainer (how to allow the mic) + "Type instead" + "Try mic again" |
+| Browser has no mic or speech support | Explainer + typing fallback |
+| Network error or server error | Calm notice with a "Try again" button that repeats the same request |
+| Phone goes offline | Banner under the header; nothing is lost, retry when back |
+| Live provider failed mid-session | Fallback path runs, "Backup on" chip in the header |
+| Page crash or unknown case | Bilingual error page with retry and a way home; never a stack trace |
 | Rule uncertain in law | Status "Ho sakta hai, verify" with source and date |
 
 ## 8. Security and privacy

@@ -183,6 +183,7 @@ export async function composeReply(
   llm: LLM,
   ctx: ReplyContext,
   fixtureKey?: string,
+  timeoutMs?: number,
 ): Promise<Reply> {
   if (!ctx.understood) return templatedReply(ctx);
   const result = await llm.json(
@@ -192,6 +193,7 @@ export async function composeReply(
       user: JSON.stringify(ctx),
       maxTokens: 1_000,
       ...(fixtureKey ? { fixtureKey } : {}),
+      ...(timeoutMs ? { timeoutMs } : {}),
     },
     ReplyOutput,
   );

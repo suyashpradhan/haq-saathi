@@ -29,13 +29,22 @@ export function ListeningPanel(p: {
 export function NoticeBar({ notice, m }: { notice: Notice | null; m: Messages }) {
   if (!notice) return null;
   return (
-    <p
+    <div
       key={notice.id}
       role="alert"
-      className="animate-rise bg-maybe-soft text-ink rounded-2xl px-4 py-3 text-lg leading-snug"
+      className="animate-rise bg-maybe-soft text-ink flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl px-4 py-3"
     >
-      {m[notice.key]}
-    </p>
+      <p className="min-w-0 flex-1 text-lg leading-snug">{m[notice.key]}</p>
+      {notice.retry ? (
+        <button
+          type="button"
+          onClick={notice.retry}
+          className="press bg-primary min-h-12 shrink-0 rounded-xl px-4 text-base font-bold text-white"
+        >
+          {m.retry}
+        </button>
+      ) : null}
+    </div>
   );
 }
 

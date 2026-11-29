@@ -43,17 +43,21 @@ export class AnthropicLLM implements LLM {
   private async send(prompt: LlmPrompt, messages: Anthropic.Beta.BetaMessageParam[]) {
     let message: Message;
     try {
-      message = await this.client.beta.messages.create({
-        model: this.model,
-        max_tokens: prompt.maxTokens ?? DEFAULT_MAX_TOKENS,
-        system: prompt.system,
-        messages,
-        // Short extraction and phrasing jobs: low effort keeps a turn near the 4 s target.
-        output_config: { effort: "low" },
-        // If a safety classifier declines, the API re-runs the request on a fallback model.
-        betas: ["server-side-fallback-2026-07-01"],
-        fallbacks: "default",
-      });
+      message = await this.client.beta.messages.create(
+        {
+          model: this.model,
+          max_tokens: prompt.maxTokens ?? DEFAULT_MAX_TOKENS,
+          system: prompt.system,
+          messages,
+          // Short extraction and phrasing jobs: low effort keeps a turn near the 4 s target.
+          output_config: { effort: "low" },
+          // If a safety classifier declines, the API re-runs the request on a fallback model.
+          betas: ["server-side-fallback-2026-07-01"],
+          fallbacks: "default",
+        },
+        // With a turn deadline there is no time for the SDK's own retry.
+        prompt.timeoutMs ? { timeout: prompt.timeoutMs, maxRetries: 0 } : undefined,
+      );
     } catch (e) {
       throw toCallError(e);
     }

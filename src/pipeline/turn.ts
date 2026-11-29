@@ -19,6 +19,22 @@ export type TurnInput = {
   inputMode: InputMode;
 };
 
+/** Streamed to the page while a turn runs, so the family sees their words before the answer. */
+export type TurnProgress =
+  | { stage: "heard"; text: string; language: Language }
+  | { stage: "understood"; factsChanged: number };
+
+/** CLAUDE.md target for a live turn; the reply gets what is left of it. */
+export const TURN_BUDGET_MS = 4_000;
+/** Kept back from the budget for the voice. */
+const VOICE_RESERVE_MS = 700;
+/** Below this the reply model rarely answers, but a fast one still might. */
+const MIN_REPLY_MS = 1_500;
+
+export function replyTimeout(elapsedMs: number): number {
+  return Math.max(MIN_REPLY_MS, TURN_BUDGET_MS - VOICE_RESERVE_MS - elapsedMs);
+}
+
 export type TurnResult =
   | ({
       ok: true;
@@ -28,7 +44,13 @@ export type TurnResult =
   | { ok: false; reason: "no_speech"; sttError: SttErrorKind; message: string };
 
 /** The core loop (CLAUDE.md section 8): words in, facts, rules, one question, a reply out. */
-export async function runTurn(deps: PipelineDeps, input: TurnInput): Promise<TurnResult> {
+export async function runTurn(
+  deps: PipelineDeps,
+  input: TurnInput,
+  onProgress: (p: TurnProgress) => void = () => undefined,
+): Promise<TurnResult> {
+  const started = performance.now();
+  const lap = stopwatch();
   const before = reduceCase(input.caseId, deps.store.load(input.caseId));
   const now = caseNow(before, deps.realNow());
   const providers = providersFor(deps, before);
@@ -60,7 +82,9 @@ export async function runTurn(deps: PipelineDeps, input: TurnInput): Promise<Tur
     };
   }
 
+  const sttMs = lap();
   const redacted = redactSensitive(heard.text);
+  onProgress({ stage: "heard", text: redacted.text, language: heard.language });
   const turnId = nextId("u", userTurns);
   const extraction = await extractFacts(providers.llm, {
     utterance: redacted.text,
@@ -92,21 +116,57 @@ export async function runTurn(deps: PipelineDeps, input: TurnInput): Promise<Tur
   }
 
   const after = applyAll(before, events);
+  const changes = factChanges(before, after);
+  const extractMs = lap();
+  onProgress({ stage: "understood", factsChanged: changes.length });
   const planned = await planAndReply({
     providers,
     before,
     after,
     now,
-    changes: factChanges(before, after),
+    changes,
     distressLevel: extraction.ok ? extraction.distressLevel : "medium",
     understood: extraction.ok,
     ...(heard.fixtureId ? { fixtureId: heard.fixtureId } : {}),
+    replyTimeoutMs: replyTimeout(performance.now() - started),
   });
+  const replyMs = lap();
   const outcome = await commit(deps.store, providers, input.caseId, events, planned);
+  const fallbacks = [
+    ...(extraction.ok || providers.llm.name === "fixture" ? [] : (["llm"] as const)),
+    ...outcome.fallbacks,
+  ];
+  if (!before.isDemo) {
+    console.info(
+      "[turn]",
+      JSON.stringify({
+        llm: providers.llm.name,
+        stt: typed ? "text" : providers.stt.name,
+        sttMs,
+        extractMs,
+        replyMs,
+        ttsMs: lap(),
+        totalMs: Math.round(performance.now() - started),
+        replyFrom: outcome.reply.source,
+      }),
+    );
+  }
   return {
     ok: true,
     turnId,
     transcript: { text: redacted.text, language, redactions: redacted.redactions },
     ...outcome,
+    fallbacks,
+  };
+}
+
+/** Milliseconds since the last call (or since it was made). */
+function stopwatch(): () => number {
+  let last = performance.now();
+  return () => {
+    const now = performance.now();
+    const ms = Math.round(now - last);
+    last = now;
+    return ms;
   };
 }

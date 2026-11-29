@@ -4,13 +4,12 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { messages } from "@/i18n";
 import { MicButton } from "../MicButton";
-import { api } from "../client/api";
 import { useUiLanguage } from "../client/prefs";
+import { startCase } from "../client/startCase";
 import { LanguageToggle } from "../ui/LanguageToggle";
+import { MadadButton } from "../ui/MadadSheet";
+import { OfflineBanner } from "../ui/OfflineBanner";
 import { Wordmark } from "../ui/Wordmark";
-
-/** Read by the case screen: start listening (or greet) as soon as it opens. */
-export const startFlag = (caseId: string) => `haq.start.${caseId}`;
 
 export function HomeScreen() {
   const router = useRouter();
@@ -22,32 +21,29 @@ export function HomeScreen() {
   async function open(demo: boolean) {
     setBusy(demo ? "demo" : "mic");
     setFailed(false);
-    const res = await api.createCase(demo);
-    if (!res.ok) {
+    const href = await startCase(demo);
+    if (!href) {
       setBusy(null);
       setFailed(true);
       return;
     }
-    try {
-      sessionStorage.setItem(startFlag(res.data.caseId), demo ? "greet" : "listen");
-    } catch {
-      // Without storage the case screen simply waits for a tap.
-    }
-    router.push(`/case/${res.data.caseId}`);
+    router.push(href);
   }
 
   return (
-    <main className="flex flex-1 flex-col px-6 pt-5 pb-6">
-      <div className="flex justify-end">
+    <main className="flex flex-1 flex-col pb-6">
+      <OfflineBanner m={m} />
+      <div className="flex items-center justify-between gap-3 px-6 pt-5">
+        <MadadButton lang={lang} m={m} />
         <LanguageToggle value={lang} onChange={setLang} label={m.languageLabel} />
       </div>
 
-      <header className="mt-5 text-center">
+      <header className="mt-5 px-6 text-center">
         <Wordmark />
         <h1 className="text-ink-soft mt-2 text-lg font-normal">{m.tagline}</h1>
       </header>
 
-      <section className="flex flex-1 flex-col items-center justify-center gap-5 py-6">
+      <section className="flex flex-1 flex-col items-center justify-center gap-5 px-6 py-6">
         <MicButton
           label={m.micLabel}
           state={busy === "mic" ? "starting" : "idle"}
@@ -66,7 +62,7 @@ export function HomeScreen() {
         </p>
       </section>
 
-      <footer className="text-center">
+      <footer className="px-6 text-center">
         <button
           type="button"
           onClick={() => void open(true)}

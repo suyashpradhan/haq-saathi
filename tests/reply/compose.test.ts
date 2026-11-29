@@ -71,6 +71,8 @@ describe("reply composer", () => {
 
   it("rounds time left down and never shows a negative clock", () => {
     expect(timeLeftText(18.9 * 3_600_000, "en")).toBe("18 hours");
+    expect(timeLeftText(47.5 * 3_600_000, "en")).toBe("47 hours");
+    expect(timeLeftText(714 * 3_600_000, "hinglish")).toBe("29 din");
     expect(timeLeftText(90 * 60_000, "hinglish")).toBe("1 ghanta");
     expect(timeLeftText(30_000, "hi")).toBe("1 मिनट");
     expect(timeLeftText(-1, "kn")).toBeNull();

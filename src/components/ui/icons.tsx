@@ -138,3 +138,28 @@ export const BackIcon = (p: IconProps) => (
     <path d="M4 12h16.5" />
   </Icon>
 );
+export const HelpIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <circle cx="12" cy="12" r="8.5" />
+    <circle cx="12" cy="12" r="3.5" />
+    <path d="m6 6 3.5 3.5M18 6l-3.5 3.5M6 18l3.5-3.5M18 18l-3.5-3.5" />
+  </Icon>
+);
+export const NextIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M6 5.5v13l9-6.5z" fill="currentColor" />
+    <path d="M18.5 5.5v13" />
+  </Icon>
+);
+export const RestartIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3" />
+    <path d="M4.5 4.5v4h4" />
+  </Icon>
+);
+export const OfflineIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M3 9a13 13 0 0 1 18 0M6 12.5a8.5 8.5 0 0 1 12 0M9 16a4 4 0 0 1 6 0" />
+    <path d="m4 4 16 16" />
+  </Icon>
+);
