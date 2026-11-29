@@ -1,3 +1,6 @@
+# One project name for every checkout, so a clone never makes a second set of images and volumes.
+name: haq-saathi
+
 services:
   app:
     build: .
