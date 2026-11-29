@@ -77,7 +77,7 @@ Status rules:
 - Next.js (App Router) + React + TypeScript (strict), Tailwind CSS
 - Zod for every boundary (API input/output, LLM JSON, rules input)
 - SQLite via Drizzle ORM + better-sqlite3 (single file at `/data/haq.db`, Docker volume)
-- LLM: provider interface, implementations for Anthropic and OpenAI, chosen by env `LLM_PROVIDER`; plus `fixture` provider for demo mode. Use structured JSON output validated by Zod, one retry on validation failure, then degrade gracefully.
+- LLM: provider interface, implementations for Anthropic, OpenAI and Sarvam (`sarvam-105b`, same key as Sarvam voice), chosen by env `LLM_PROVIDER`; plus `fixture` provider for demo mode. Use structured JSON output validated by Zod, one retry on validation failure, then degrade gracefully.
 - Speech-to-text: Sarvam AI speech-to-text (handles Indian languages and code-mixing; check current Sarvam API docs for the model name and endpoint). Fallback: browser Web Speech API (hi-IN / en-IN / kn-IN). Demo: fixture transcripts.
 - Text-to-speech: Sarvam AI text-to-speech. Fallback: browser `speechSynthesis`. Demo: pre-generated audio files in `public/demo/` or browser TTS.
 - No automated tests: this is a demo prototype (user decision, 29 Nov 2026). Verify by running the app. `npm run check` = typecheck + lint.
@@ -85,7 +85,7 @@ Status rules:
 
 Environment (all optional):
 ```
-LLM_PROVIDER=anthropic|openai|fixture   (default: fixture when no key)
+LLM_PROVIDER=anthropic|openai|sarvam|fixture   (default: first key set; fixture when no key)
 ANTHROPIC_API_KEY=
 OPENAI_API_KEY=
 SARVAM_API_KEY=

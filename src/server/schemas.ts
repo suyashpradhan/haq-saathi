@@ -80,7 +80,7 @@ const ReplyView = z.object({
 
 export const ProviderStatusView = z.object({
   voice: z.enum(["live", "demo"]),
-  llm: z.enum(["anthropic", "openai", "fixture"]),
+  llm: z.enum(["anthropic", "openai", "sarvam", "fixture"]),
   stt: z.enum(["sarvam", "browser", "fixture"]),
   tts: z.enum(["sarvam", "browser", "fixture"]),
   notes: z.array(z.string()),

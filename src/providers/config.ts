@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export type LlmProviderName = "anthropic" | "openai" | "fixture";
+export type LlmProviderName = "anthropic" | "openai" | "sarvam" | "fixture";
 export type SpeechProviderName = "sarvam" | "browser" | "fixture";
 
 export type ProviderConfig = {
@@ -9,13 +9,14 @@ export type ProviderConfig = {
   tts: SpeechProviderName;
   anthropic: { apiKey: string; model: string } | null;
   openai: { apiKey: string; model: string } | null;
-  sarvam: { apiKey: string } | null;
+  sarvam: { apiKey: string; model: string } | null;
   /** Why a requested provider was not used, for the "key not set" chip. */
   notes: string[];
 };
 
 const DEFAULT_ANTHROPIC_MODEL = "claude-opus-5-5";
 const DEFAULT_OPENAI_MODEL = "gpt-5-mini";
+const DEFAULT_SARVAM_MODEL = "sarvam-105b";
 
 const Env = z.object({
   LLM_PROVIDER: z.string().optional(),
@@ -24,6 +25,7 @@ const Env = z.object({
   OPENAI_API_KEY: z.string().optional(),
   OPENAI_MODEL: z.string().optional(),
   SARVAM_API_KEY: z.string().optional(),
+  SARVAM_MODEL: z.string().optional(),
 });
 
 const clean = (v: string | undefined) => v?.trim() || undefined;
@@ -46,9 +48,10 @@ export function readProviderConfig(
   if (requested === "fixture") llm = "fixture";
   else if (requested === "anthropic") llm = anthropicKey ? "anthropic" : "fixture";
   else if (requested === "openai") llm = openaiKey ? "openai" : "fixture";
-  else llm = anthropicKey ? "anthropic" : openaiKey ? "openai" : "fixture";
+  else if (requested === "sarvam") llm = sarvamKey ? "sarvam" : "fixture";
+  else llm = anthropicKey ? "anthropic" : openaiKey ? "openai" : sarvamKey ? "sarvam" : "fixture";
 
-  if (requested && !["anthropic", "openai", "fixture"].includes(requested)) {
+  if (requested && !["anthropic", "openai", "sarvam", "fixture"].includes(requested)) {
     notes.push(`LLM_PROVIDER=${requested} is not known; choosing from the keys that are set.`);
   } else if (requested && requested !== llm) {
     notes.push(`LLM_PROVIDER=${requested} but its key is not set; using demo answers.`);
@@ -65,7 +68,9 @@ export function readProviderConfig(
     openai: openaiKey
       ? { apiKey: openaiKey, model: clean(e.OPENAI_MODEL) ?? DEFAULT_OPENAI_MODEL }
       : null,
-    sarvam: sarvamKey ? { apiKey: sarvamKey } : null,
+    sarvam: sarvamKey
+      ? { apiKey: sarvamKey, model: clean(e.SARVAM_MODEL) ?? DEFAULT_SARVAM_MODEL }
+      : null,
     notes,
   };
 }

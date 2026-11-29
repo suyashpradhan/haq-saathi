@@ -15,7 +15,8 @@ export const ExtractorOutput = z.object({
         key: FactKey,
         value: z.unknown(),
         confidence: z.number().min(0).max(1),
-        quote: z.string().trim().min(1).max(500),
+        /** Empty means nothing was said for it: that fact is dropped, not the whole turn. */
+        quote: z.string().trim().max(500),
         contradicts: FactKey.nullish(),
       }),
     )
@@ -29,7 +30,13 @@ export type ExtractorOutput = z.infer<typeof ExtractorOutput>;
 /** A quote we could not find in what was said is still kept, but must be confirmed. */
 export const UNGROUNDED_CONFIDENCE_CAP = 0.6;
 
-export type DroppedFact = { key: FactKey; reason: "invalid_value" | "duplicate" | "said_unknown" };
+export type DroppedFact = {
+  key: FactKey;
+  reason: "invalid_value" | "duplicate" | "said_unknown" | "guess";
+};
+
+/** At or below this the model is guessing, not hearing: "never invent" (CLAUDE.md 5.3). */
+export const GUESS_CONFIDENCE = 0.5;
 
 const normalise = (s: string) =>
   s
@@ -37,6 +44,12 @@ const normalise = (s: string) =>
     .replace(/["'“”‘’.,!?;:।]/g, " ")
     .replace(/\s+/g, " ")
     .trim();
+
+/** Models write {"city": null, "area": "Hosur Road"}; a missing part is just left out. */
+function withoutNulls(value: unknown): unknown {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return value;
+  return Object.fromEntries(Object.entries(value).filter(([, v]) => v !== null && v !== ""));
+}
 
 /** True when the quote is really in the utterance (ignoring case, spacing, punctuation). */
 export function isGrounded(quote: string, utterance: string): boolean {
@@ -61,12 +74,16 @@ export function toFactPatches(
       dropped.push({ key: raw.key, reason: "said_unknown" });
       continue;
     }
+    if (raw.confidence <= GUESS_CONFIDENCE || raw.quote === "") {
+      dropped.push({ key: raw.key, reason: "guess" });
+      continue;
+    }
     const confidence = isGrounded(raw.quote, utterance)
       ? raw.confidence
       : Math.min(raw.confidence, UNGROUNDED_CONFIDENCE_CAP);
     const parsed = FactPatch.safeParse({
       key: raw.key,
-      value: raw.value,
+      value: withoutNulls(raw.value),
       confidence,
       quote: raw.quote,
       ...(raw.contradicts ? { contradicts: raw.contradicts } : {}),

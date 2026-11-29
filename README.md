@@ -72,11 +72,11 @@ cp .env.example .env
 
 | Variable | What it turns on |
 |---|---|
-| `LLM_PROVIDER` | `anthropic`, `openai` or `fixture`. Defaults to `fixture` when no key is set |
+| `LLM_PROVIDER` | `anthropic`, `openai`, `sarvam` or `fixture`. With none chosen, the first key set wins (Anthropic, OpenAI, Sarvam); `fixture` when there is none |
 | `ANTHROPIC_API_KEY` | Live fact extraction and replies with Claude |
 | `OPENAI_API_KEY` | Live fact extraction and replies with OpenAI |
-| `ANTHROPIC_MODEL`, `OPENAI_MODEL` | Optional model overrides (defaults: `claude-opus-5-5`, `gpt-5-mini`) |
-| `SARVAM_API_KEY` | Sarvam AI speech-to-text and a natural Indian voice (Bulbul v3). Hinglish is transliterated to Devanagari before it is spoken, so it sounds human |
+| `ANTHROPIC_MODEL`, `OPENAI_MODEL`, `SARVAM_MODEL` | Optional model overrides (defaults: `claude-opus-5-5`, `gpt-5-mini`, `sarvam-105b`) |
+| `SARVAM_API_KEY` | Sarvam AI speech-to-text, a natural Indian voice (Bulbul v3) and, with no other LLM key, Sarvam's own model to understand the family and reply. Hinglish is transliterated to Devanagari before it is spoken, so it sounds human |
 | `VOICE_RECORD` | `1` saves every Sarvam clip to `public/voice/`, so the keyless demo plays the same human voice |
 
 `docker-compose` reads `.env` automatically. A missing key never crashes the app; it falls back and shows a small "Demo voice" chip. If a live provider fails during a session, the backup path runs and the header shows "Backup on".

@@ -27,7 +27,7 @@ export type LlmResult<T> =
  * json() never throws: every failure comes back as a typed LlmError.
  */
 export interface LLM {
-  readonly name: "anthropic" | "openai" | "fixture";
+  readonly name: "anthropic" | "openai" | "sarvam" | "fixture";
   json<T>(prompt: LlmPrompt, schema: ZodType<T>): Promise<LlmResult<T>>;
 }
 

@@ -1,5 +1,5 @@
 import type { ProviderConfig } from "./config";
-import { AnthropicLLM, FixtureLLM, OpenAILLM, type LLM } from "./llm";
+import { AnthropicLLM, FixtureLLM, OpenAILLM, SarvamLLM, type LLM } from "./llm";
 import {
   BrowserSTT,
   FixtureSTT,
@@ -41,6 +41,8 @@ export function selectProviders(
     llm = new AnthropicLLM(config.anthropic.apiKey, config.anthropic.model);
   } else if (config.llm === "openai" && config.openai) {
     llm = new OpenAILLM(config.openai.apiKey, config.openai.model);
+  } else if (config.llm === "sarvam" && config.sarvam) {
+    llm = new SarvamLLM(config.sarvam.apiKey, config.sarvam.model);
   } else {
     llm = new FixtureLLM(opts.fixtures.answers);
   }

@@ -24,15 +24,16 @@ export type TurnProgress =
   | { stage: "heard"; text: string; language: Language }
   | { stage: "understood"; factsChanged: number };
 
-/** CLAUDE.md target for a live turn; the reply gets what is left of it. */
-export const TURN_BUDGET_MS = 4_000;
+/** Target for a live turn; the reply gets what is left of it. A full answer beats a fast template. */
+export const TURN_BUDGET_MS = 8_000;
 /** Kept back from the budget for the voice. */
 const VOICE_RESERVE_MS = 700;
 /** Below this the reply model rarely answers, but a fast one still might. */
-const MIN_REPLY_MS = 1_500;
+const MIN_REPLY_MS = 4_000;
 
 export function replyTimeout(elapsedMs: number): number {
-  return Math.max(MIN_REPLY_MS, TURN_BUDGET_MS - VOICE_RESERVE_MS - elapsedMs);
+  // AbortSignal.timeout throws on a fraction, and performance.now() gives one.
+  return Math.round(Math.max(MIN_REPLY_MS, TURN_BUDGET_MS - VOICE_RESERVE_MS - elapsedMs));
 }
 
 export type TurnResult =
