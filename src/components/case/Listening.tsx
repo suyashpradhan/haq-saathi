@@ -14,14 +14,14 @@ export function ListeningPanel(p: {
   analyser: RefObject<AnalyserNode | null>;
 }) {
   return (
-    <div className="animate-rise bg-surface rounded-card shadow-card p-4 text-center">
+    <div className="animate-rise bg-surface border-line rounded-xl border p-3 text-center">
       <div className="flex items-center justify-between gap-3">
-        <p className="text-primary text-left text-lg font-semibold">{p.title}</p>
+        <p className="text-primary text-left text-sm font-semibold">{p.title}</p>
         {p.startedAt ? <Elapsed since={p.startedAt} /> : null}
       </div>
       <Waveform analyser={p.analyser} />
-      {p.liveText ? <p className="mt-2 text-left text-lg leading-snug">{p.liveText}</p> : null}
-      <p className="text-ink-soft mt-2 text-base">{p.hint}</p>
+      {p.liveText ? <p className="mt-2 text-left leading-snug">{p.liveText}</p> : null}
+      <p className="text-ink-soft mt-2 text-xs">{p.hint}</p>
     </div>
   );
 }
@@ -32,14 +32,14 @@ export function NoticeBar({ notice, m }: { notice: Notice | null; m: Messages })
     <div
       key={notice.id}
       role="alert"
-      className="animate-rise bg-maybe-soft text-ink flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl px-4 py-3"
+      className="animate-rise bg-maybe-soft text-ink flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg px-3 py-2"
     >
-      <p className="min-w-0 flex-1 text-lg leading-snug">{m[notice.key]}</p>
+      <p className="min-w-0 flex-1 text-sm leading-snug">{m[notice.key]}</p>
       {notice.retry ? (
         <button
           type="button"
           onClick={notice.retry}
-          className="press bg-primary min-h-12 shrink-0 rounded-xl px-4 text-base font-bold text-white"
+          className="press bg-primary min-h-9 shrink-0 rounded-lg px-3 text-sm font-semibold text-white"
         >
           {m.retry}
         </button>

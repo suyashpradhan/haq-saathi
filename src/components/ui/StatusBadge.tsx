@@ -16,9 +16,9 @@ export function StatusBadge({ status, m }: { status: EntitlementStatus; m: Messa
   const { cls, key, Icon } = LOOK[status];
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-base font-semibold ${cls}`}
+      className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-semibold whitespace-nowrap ${cls}`}
     >
-      <Icon className="size-5" />
+      <Icon className="size-3.5" />
       {m[key]}
     </span>
   );

@@ -1,46 +1,37 @@
 "use client";
 
-import type { Language } from "@/domain/language";
 import type { Messages } from "@/i18n";
 import type { CaseView } from "../client/api";
-import { SpeakButton } from "../ui/SpeakButton";
 
 type QuestionCardProps = {
   question: NonNullable<CaseView["question"]>;
-  language: Language;
   disabled: boolean;
   m: Messages;
   onAnswer: (answer: "yes" | "no") => void;
 };
 
-/** The one thing we need to know next, big, with Haan / Nahi when it is a yes/no. */
-export function QuestionCard({ question, language, disabled, m, onAnswer }: QuestionCardProps) {
+/** The one thing we need to know next, with Yes / No when it is a yes/no. */
+export function QuestionCard({ question, disabled, m, onAnswer }: QuestionCardProps) {
   const yesNo = question.answerKind === "yes_no" || question.isConfirmation;
   return (
     <section
       aria-labelledby="question-title"
-      className="animate-rise bg-primary-soft rounded-card p-5"
+      className="animate-rise border-primary/25 bg-primary-soft/60 rounded-xl border p-4"
     >
-      <div className="flex items-center justify-between gap-3">
-        <h2 id="question-title" className="text-primary text-base font-semibold">
-          {m.nextQuestion}
-        </h2>
-        <SpeakButton
-          id={`question:${question.factKey}`}
-          text={question.text}
-          language={language}
-          label={m.listen}
-          stopLabel={m.stop}
-        />
-      </div>
-      <p className="mt-1 text-2xl leading-snug font-semibold">{question.text}</p>
+      <h2
+        id="question-title"
+        className="text-primary text-xs font-semibold tracking-wide uppercase"
+      >
+        {m.nextQuestion}
+      </h2>
+      <p className="mt-1 text-base leading-snug font-semibold">{question.text}</p>
       {yesNo ? (
-        <div className="mt-4 grid grid-cols-2 gap-3">
+        <div className="mt-3 flex gap-2">
           <button
             type="button"
             disabled={disabled}
             onClick={() => onAnswer("yes")}
-            className="press bg-pakka min-h-14 rounded-2xl text-xl font-bold text-white disabled:opacity-60"
+            className="press bg-pakka hover:bg-pakka/90 min-h-12 flex-1 rounded-lg px-6 text-sm font-semibold text-white disabled:opacity-60 lg:min-h-10 lg:flex-none"
           >
             {m.yes}
           </button>
@@ -48,7 +39,7 @@ export function QuestionCard({ question, language, disabled, m, onAnswer }: Ques
             type="button"
             disabled={disabled}
             onClick={() => onAnswer("no")}
-            className="press bg-nahi min-h-14 rounded-2xl text-xl font-bold text-white disabled:opacity-60"
+            className="press border-line bg-surface hover:bg-canvas min-h-12 flex-1 rounded-lg border px-6 text-sm font-semibold disabled:opacity-60 lg:min-h-10 lg:flex-none"
           >
             {m.no}
           </button>

@@ -98,9 +98,9 @@ export function MadadButton({ lang, m }: { lang: UiLanguage; m: Messages }) {
         type="button"
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
-        className="press border-urgent/30 bg-urgent-soft text-urgent inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3 text-base font-bold"
+        className="press border-urgent/25 bg-urgent-soft text-urgent hover:border-urgent/50 inline-flex min-h-9 items-center gap-1.5 rounded-lg border px-2.5 text-sm font-semibold"
       >
-        <HelpIcon className="size-5" />
+        <HelpIcon className="size-4" />
         {m.madad}
       </button>
       {open ? <MadadSheet lang={lang} m={m} onClose={() => setOpen(false)} /> : null}

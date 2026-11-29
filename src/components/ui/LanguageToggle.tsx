@@ -30,7 +30,7 @@ export function LanguageToggle({
         lang={other.lang}
         aria-label={spelled ? undefined : `${other.short} ${other.label}`}
         onClick={() => onChange(other.lang)}
-        className="press border-line bg-surface text-ink min-h-11 min-w-11 rounded-full border px-3 text-base font-semibold"
+        className="press border-line bg-surface text-ink hover:bg-canvas min-h-9 min-w-9 rounded-lg border px-2.5 text-sm font-medium"
       >
         {spelled ? other.label : other.short}
       </button>

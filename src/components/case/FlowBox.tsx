@@ -92,7 +92,7 @@ export function FlowBox({
 
   return (
     <form
-      className="bg-surface border-primary/30 focus-within:border-primary rounded-xl border-2 p-3"
+      className="bg-surface border-line focus-within:border-primary focus-within:ring-primary/15 rounded-xl border px-3 pt-2.5 pb-2 shadow-sm focus-within:ring-4"
       onSubmit={(e) => {
         e.preventDefault();
         send();
@@ -100,9 +100,9 @@ export function FlowBox({
     >
       <label
         htmlFor={id}
-        className="text-primary-strong flex items-center gap-2 text-base font-bold"
+        className="text-primary flex items-center gap-1.5 text-xs font-semibold"
       >
-        <span aria-hidden="true" className="bg-primary inline-block size-2.5 rounded-full" />
+        <span aria-hidden="true" className="bg-primary inline-block size-1.5 rounded-full" />
         {m.flowLabel}
       </label>
       <textarea
@@ -118,11 +118,11 @@ export function FlowBox({
           }
           if (e.key === "Escape") stopTimer();
         }}
-        rows={3}
+        rows={2}
         maxLength={2000}
         placeholder={m.flowPlaceholder}
         aria-describedby={`${id}-hint`}
-        className="placeholder:text-ink-soft mt-2 w-full resize-none rounded-lg bg-transparent text-lg leading-snug outline-none focus-visible:outline-none"
+        className="placeholder:text-ink-soft/80 mt-1 w-full resize-none bg-transparent text-[0.9375rem] leading-snug outline-none focus-visible:outline-none"
       />
       {counting ? (
         <div aria-hidden="true" className="bg-primary-soft h-1 overflow-hidden rounded-full">
@@ -132,8 +132,8 @@ export function FlowBox({
           />
         </div>
       ) : null}
-      <div className="mt-2 flex items-center justify-between gap-3">
-        <p id={`${id}-hint`} role="status" aria-live="polite" className="text-ink-soft text-sm">
+      <div className="mt-1 flex items-center justify-between gap-3">
+        <p id={`${id}-hint`} role="status" aria-live="polite" className="text-ink-soft text-xs">
           {status || m.flowHint}
         </p>
         <div className="flex shrink-0 gap-2">
@@ -141,7 +141,7 @@ export function FlowBox({
             <button
               type="button"
               onClick={stopTimer}
-              className="press bg-nahi-soft min-h-11 rounded-lg px-3 text-base font-semibold"
+              className="press bg-nahi-soft min-h-9 rounded-lg px-3 text-sm font-medium"
             >
               {m.flowWait}
             </button>
@@ -149,7 +149,7 @@ export function FlowBox({
           <button
             type="submit"
             disabled={!text.trim()}
-            className="press bg-primary min-h-11 rounded-lg px-4 text-base font-bold text-white disabled:opacity-50"
+            className="press bg-primary hover:bg-primary-strong min-h-9 rounded-lg px-3.5 text-sm font-semibold text-white disabled:opacity-40"
           >
             {m.send}
           </button>

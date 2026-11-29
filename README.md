@@ -25,7 +25,7 @@ Open http://localhost:3000.
 
 <img src="docs/screenshots/landing.png" alt="Landing page: Road accident? See what the family is owed. One button to start, one to try the example">
 
-<img src="docs/screenshots/case.png" alt="The case on a laptop: the most urgent step with a Say this button, the latest reply and next question, and what the family may be owed">
+<img src="docs/screenshots/case.png" alt="The case on a laptop: the conversation and next question on the left; the most urgent step with a Say this button and what the family may be owed on the right">
 
 <p>
   <img src="docs/screenshots/phone.png" width="240" alt="The same case on a phone: the urgent step on top, the talk, and the microphone at the bottom">

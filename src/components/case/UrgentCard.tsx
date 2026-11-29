@@ -6,10 +6,9 @@ import { t } from "@/i18n";
 import { timeLeftText } from "@/reply/templates";
 import type { Clock, UrgentAction } from "@/rules/types";
 import { ClockIcon } from "../ui/icons";
-import { SpeakButton } from "../ui/SpeakButton";
 
 type UrgentCardProps = {
-  /** "bar": the slim version pinned to the top once the full card scrolls away. */
+  /** "bar": the slim version pinned to the top on a phone once the full card scrolls away. */
   variant?: "full" | "bar";
   action: UrgentAction;
   clock: Clock | undefined;
@@ -19,7 +18,7 @@ type UrgentCardProps = {
   onSpeakForMe: () => void;
 };
 
-/** "Abhi sabse zaroori": always on top, one countdown, one button. */
+/** "Do this now": always on top, one countdown, one button. */
 export function UrgentCard({
   variant = "full",
   action,
@@ -37,36 +36,23 @@ export function UrgentCard({
     ? `${clock.label[lang]}: ${left ? t(lang, "timeLeft", { time: left }) : m.clockExpired}`
     : null;
 
-  const cta = action.scriptId ? { label: m.speakForMe, onClick: onSpeakForMe } : null;
-  const ctaTone = critical ? "text-urgent-strong" : "text-urgent";
+  const cta = action.scriptId ? (
+    <button
+      type="button"
+      onClick={onSpeakForMe}
+      className={`press min-h-12 shrink-0 rounded-lg px-4 text-sm font-semibold text-white lg:min-h-10 ${
+        critical ? "bg-urgent-strong" : "bg-urgent hover:bg-urgent-strong"
+      }`}
+    >
+      {m.speakForMe}
+    </button>
+  ) : null;
 
   if (variant === "bar") {
     return (
-      <div
-        className={`animate-rise shadow-card flex items-center gap-3 rounded-2xl px-4 py-2.5 text-white ${critical ? "bg-urgent-strong" : "bg-urgent"}`}
-      >
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold text-white">
-            {countdown ? (
-              <>
-                <ClockIcon className="mr-1 inline size-4 align-[-2px]" />
-                {countdown}
-              </>
-            ) : (
-              m.urgentTitle
-            )}
-          </p>
-          <p className="line-clamp-2 text-base leading-snug font-semibold">{text}</p>
-        </div>
-        {cta ? (
-          <button
-            type="button"
-            onClick={cta.onClick}
-            className={`press min-h-14 shrink-0 rounded-xl bg-white px-4 text-lg font-bold ${ctaTone}`}
-          >
-            {cta.label}
-          </button>
-        ) : null}
+      <div className="animate-rise border-urgent/30 bg-surface shadow-card flex items-center gap-3 rounded-xl border border-l-4 border-l-urgent px-3 py-2">
+        <p className="line-clamp-2 min-w-0 flex-1 text-sm leading-snug font-semibold">{text}</p>
+        {cta}
       </div>
     );
   }
@@ -74,42 +60,30 @@ export function UrgentCard({
   return (
     <section
       aria-labelledby="urgent-title"
-      className={`animate-rise rounded-card shadow-card p-4 text-white ${critical ? "bg-urgent-strong" : "bg-urgent"}`}
+      className="animate-rise border-urgent/30 bg-surface shadow-card rounded-xl border border-l-4 border-l-urgent p-4"
     >
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <h2
-            id="urgent-title"
-            className="text-base font-semibold tracking-wide text-white uppercase"
-          >
-            {m.urgentTitle}
-          </h2>
-          {countdown ? (
-            <p className="mt-1.5 inline-flex items-start gap-1.5 rounded-xl bg-black/20 px-3 py-1.5 text-base leading-snug font-semibold">
-              <ClockIcon className="mt-0.5 size-5 shrink-0" />
-              <span aria-live="polite">{countdown}</span>
-            </p>
-          ) : null}
-        </div>
-        <SpeakButton
-          id={`urgent:${action.id}`}
-          text={countdown ? `${text} ${countdown}` : text}
-          language={lang}
-          label={m.listen}
-          stopLabel={m.stop}
-          tone="onDark"
-        />
-      </div>
-      <p className="mt-2 text-lg leading-snug font-semibold">{text}</p>
-      {cta ? (
-        <button
-          type="button"
-          onClick={cta.onClick}
-          className={`press mt-3 min-h-14 w-full rounded-2xl bg-white px-5 text-xl font-bold ${ctaTone}`}
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+        <h2
+          id="urgent-title"
+          className="text-urgent text-xs font-semibold tracking-wide uppercase"
         >
-          {cta.label}
-        </button>
-      ) : null}
+          {m.urgentTitle}
+        </h2>
+        {countdown ? (
+          <p
+            className={`inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-xs font-semibold ${
+              critical ? "bg-urgent text-white" : "bg-urgent-soft text-urgent-strong"
+            }`}
+          >
+            <ClockIcon className="size-3.5 shrink-0" />
+            <span aria-live="polite">{countdown}</span>
+          </p>
+        ) : null}
+      </div>
+      <div className="mt-2 flex flex-col gap-3 sm:flex-row sm:items-center">
+        <p className="flex-1 text-base leading-snug font-semibold">{text}</p>
+        {cta}
+      </div>
     </section>
   );
 }

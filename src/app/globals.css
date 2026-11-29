@@ -1,33 +1,35 @@
 @import "tailwindcss";
 
-/* Design tokens: CLAUDE.md section 9. Warm sand and deep teal; terracotta only for "do this now"; three status colours. */
+/* Design tokens: a plain web-app look (Linear / Stripe): neutral greys, white
+   surfaces, thin borders, one deep teal; terracotta only for "do this now";
+   three status colours. */
 @theme {
-  --color-canvas: #f5efe6;
-  --color-surface: #fffdf9;
-  --color-ink: #2b2620;
-  --color-ink-soft: #5e554b;
-  --color-line: #e4d9ca;
+  --color-canvas: #f6f7f9;
+  --color-surface: #ffffff;
+  --color-ink: #171a1f;
+  --color-ink-soft: #5d6470;
+  --color-line: #e3e6eb;
 
-  --color-primary: #0f4c4a;
-  --color-primary-strong: #0a3634;
-  --color-primary-soft: #e2eeea;
+  --color-primary: #0f5552;
+  --color-primary-strong: #0a3b39;
+  --color-primary-soft: #e9f3f2;
 
-  --color-pakka: #1d6b3a;
-  --color-pakka-soft: #e5f1e6;
-  --color-maybe: #94570a;
-  --color-maybe-soft: #f9ecd6;
-  --color-nahi: #665d53;
-  --color-nahi-soft: #eee6da;
+  --color-pakka: #1a6b38;
+  --color-pakka-soft: #e7f4ea;
+  --color-maybe: #8f5208;
+  --color-maybe-soft: #fbf0dc;
+  --color-nahi: #5d6470;
+  --color-nahi-soft: #eef0f3;
   --color-urgent: #b4441a;
-  --color-urgent-soft: #f9e6dc;
+  --color-urgent-soft: #fcefe9;
   --color-urgent-strong: #8c3112;
 
   --font-sans: var(--font-inter), var(--font-devanagari), ui-sans-serif, system-ui, sans-serif;
 
-  --radius-card: 1.25rem;
-  --shadow-card: 0 0 0 1px rgb(43 38 32 / 0.07), 0 2px 8px rgb(43 38 32 / 0.05);
-  --shadow-mic: 0 12px 32px rgb(15 76 74 / 0.32);
-  --shadow-dock: 0 -8px 24px rgb(43 38 32 / 0.06);
+  --radius-card: 0.75rem;
+  --shadow-card: 0 1px 2px rgb(16 24 40 / 0.05);
+  --shadow-mic: 0 8px 24px rgb(15 85 82 / 0.28);
+  --shadow-dock: 0 -1px 0 rgb(16 24 40 / 0.06);
 
   --animate-mic-ring: mic-ring 1.6s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
   --animate-thinking: thinking 1.1s ease-in-out infinite;
@@ -78,8 +80,8 @@
 }
 
 html {
-  /* Base font 18px for a stressed reader holding a phone. */
-  font-size: 112.5%;
+  /* 16px root; body text is 15px, like a normal web app. */
+  font-size: 100%;
   -webkit-text-size-adjust: 100%;
 }
 
@@ -87,7 +89,9 @@ body {
   background: var(--color-canvas);
   color: var(--color-ink);
   font-family: var(--font-sans);
-  line-height: 1.5;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
 }
 
 /* Pressable things give a little, like a physical button. */
@@ -100,9 +104,12 @@ body {
   transform: scale(0.97);
 }
 
-:focus-visible {
-  outline: 3px solid var(--color-primary);
-  outline-offset: 3px;
+/* In the base layer, so a component's own outline-none can switch it off. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

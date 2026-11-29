@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Language } from "@/domain/language";
 import { messages, t } from "@/i18n";
+import { guide } from "@/i18n/guide";
 import { toSpeechLocale } from "@/providers/speechLanguage";
 import { GREETING } from "@/reply/templates";
 import type { ScriptId } from "@/rules/types";
@@ -13,14 +14,15 @@ import type { TurnView } from "../client/api";
 import { useUiLanguage } from "../client/prefs";
 import { startFlag } from "../client/startCase";
 import { useWide } from "../client/useWide";
-import { PlayIcon } from "../ui/icons";
 import { SpeakerProvider, useSpeaker } from "../voice/Speaker";
 import { useRecorder, type RecordingResult } from "../voice/useRecorder";
 import { CaseHeader } from "./CaseHeader";
+import { OneColumn, TwoPane } from "./CaseLayouts";
 import { Conversation } from "./Conversation";
 import { Dock } from "./Dock";
 import { EXAMPLE_STORY } from "./example";
 import { HaqTab } from "./HaqTab";
+import { HowItWorks } from "./HowItWorks";
 import { MicHelp, type MicProblem } from "./MicHelp";
 import { QuestionCard } from "./QuestionCard";
 import { SpeakForMe } from "./SpeakForMe";
@@ -28,9 +30,6 @@ import { UrgentCard } from "./UrgentCard";
 import { useCaseNow } from "./useCaseClock";
 import { useCaseSession } from "./useCaseSession";
 import { WideInput } from "./WideInput";
-
-/** One column on every screen, so a phone and a laptop read the same way. */
-const COLUMN = "mx-auto w-full max-w-2xl px-4 sm:px-6";
 
 export function CaseApp({ caseId }: { caseId: string }) {
   return (
@@ -41,9 +40,9 @@ export function CaseApp({ caseId }: { caseId: string }) {
 }
 
 /**
- * The whole product on one screen, top to bottom: the one thing to do now
- * (with the words to say), the talk, and what the family may be owed. The
- * place to speak stays at the bottom.
+ * The whole product on one screen: the one thing to do now (with the words
+ * to say), the talk, and what the family may be owed. Two panes on a laptop,
+ * one column on a phone.
  */
 function CaseScreen({ caseId }: { caseId: string }) {
   const [lang, setLang] = useUiLanguage();
@@ -57,6 +56,7 @@ function CaseScreen({ caseId }: { caseId: string }) {
   const [cardHidden, setCardHidden] = useState(false);
   const flowBox = useRef<HTMLTextAreaElement>(null);
   const scroller = useRef<HTMLElement>(null);
+  const talkPane = useRef<HTMLDivElement>(null);
   const fullCard = useRef<HTMLDivElement>(null);
   const bottom = useRef<HTMLDivElement>(null);
   const started = useRef(false);
@@ -144,20 +144,23 @@ function CaseScreen({ caseId }: { caseId: string }) {
   useEffect(() => {
     if (!hasView || turnCount === 0) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    bottom.current?.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" });
-  }, [turnCount, phase, hasView]);
+    bottom.current?.scrollIntoView({
+      block: wide ? "end" : "center",
+      behavior: reduce ? "auto" : "smooth",
+    });
+  }, [turnCount, phase, hasView, wide]);
 
-  // Once the full urgent card scrolls away, a slim copy stays pinned on top.
+  // On a phone, once the full urgent card scrolls away, a slim copy stays pinned on top.
   useEffect(() => {
     const card = fullCard.current;
-    if (!card || !scroller.current) return;
+    if (wide || !card || !scroller.current) return;
     const io = new IntersectionObserver(([entry]) => setCardHidden(!entry?.isIntersecting), {
       root: scroller.current,
       threshold: 0.35,
     });
     io.observe(card);
     return () => io.disconnect();
-  }, [hasView, turnCount]);
+  }, [hasView, turnCount, wide]);
 
   const nowMs = useCaseNow(state?.clockOffsetMs ?? 0);
   const script = useMemo(
@@ -171,26 +174,26 @@ function CaseScreen({ caseId }: { caseId: string }) {
     return (
       <div className="flex h-dvh flex-col">
         <CaseHeader view={null} lang={lang} setLang={setLang} m={m} wide={wide} />
-        <main className="flex flex-1 flex-col items-center justify-center gap-4 px-6 text-center">
+        <main className="flex flex-1 flex-col items-center justify-center gap-3 px-6 text-center">
           {phase === "failed" ? (
             <>
-              <p className="text-xl font-semibold">{m.loadError}</p>
+              <p className="text-lg font-semibold">{m.loadError}</p>
               <button
                 type="button"
                 onClick={() => void session.reload()}
-                className="press bg-primary min-h-14 rounded-2xl px-6 text-lg font-bold text-white"
+                className="press bg-primary min-h-10 rounded-lg px-4 text-sm font-semibold text-white"
               >
                 {m.retry}
               </button>
               <Link
                 href="/"
-                className="text-primary min-h-12 text-lg font-semibold underline underline-offset-4"
+                className="text-primary min-h-10 text-sm font-medium underline underline-offset-4"
               >
                 {m.goHome}
               </Link>
             </>
           ) : (
-            <p role="status" className="text-ink-soft text-lg">
+            <p role="status" className="text-ink-soft">
               {m.loading}
             </p>
           )}
@@ -202,7 +205,9 @@ function CaseScreen({ caseId }: { caseId: string }) {
   const { evaluation, question } = view;
   const top = evaluation.actions[0];
   const told = view.state.turns.some((t) => t.role === "user");
-  const turns = showAll ? view.state.turns : view.state.turns.slice(-2);
+  // A laptop pane scrolls on its own, so it shows the whole talk; a phone shows the latest exchange.
+  const allTurns = wide || showAll;
+  const turns = allTurns ? view.state.turns : view.state.turns.slice(-2);
 
   const urgent = (variant: "full" | "bar") =>
     top ? (
@@ -217,119 +222,87 @@ function CaseScreen({ caseId }: { caseId: string }) {
       />
     ) : null;
 
-  return (
-    <div className="flex h-dvh flex-col">
-      <CaseHeader
-        view={view}
-        lang={lang}
-        setLang={setLang}
+  const header = (
+    <CaseHeader
+      view={view}
+      lang={lang}
+      setLang={setLang}
+      m={m}
+      fellBack={session.fallbacks.length > 0}
+      wide={wide}
+    />
+  );
+
+  const talk = (
+    <div className="flex flex-col gap-5">
+      <Conversation
+        greeting={
+          allTurns || !told ? { text: GREETING[replyLanguage], language: replyLanguage } : null
+        }
+        turns={turns}
+        voices={session.voices}
+        pendingText={session.pendingText}
+        thinking={thinking}
+        progress={session.progress}
+        playLabel={guide.playReply[lang]}
         m={m}
-        fellBack={session.fallbacks.length > 0}
-        wide={wide}
       />
-
-      <main ref={scroller} className="flex-1 overflow-y-auto">
-        <div className={`${COLUMN} flex flex-col gap-4 pb-6`}>
-          {/* 1. The one thing to do now, with the words to say. */}
-          {told && top ? (
-            <>
-              {cardHidden ? (
-                // A zero-height sticky anchor: the bar floats over the page without moving it.
-                <div className="sticky top-0 z-10 -mx-4 h-0 sm:-mx-6">
-                  <div className="bg-canvas/95 px-4 pt-2 pb-2 backdrop-blur sm:px-6">
-                    {urgent("bar")}
-                  </div>
-                </div>
-              ) : null}
-              <div ref={fullCard} className="pt-4">
-                {urgent("full")}
-              </div>
-            </>
-          ) : (
-            <div className="pt-4" />
-          )}
-
-          {/* 2. The talk: only the latest exchange unless asked. */}
-          {view.state.turns.length > 2 ? (
-            <button
-              type="button"
-              onClick={() => setShowAll((v) => !v)}
-              className="press text-primary self-center rounded-full px-4 py-2 text-base font-semibold underline underline-offset-4"
-            >
-              {showAll
-                ? m.hideEarlier
-                : t(lang, "showEarlier", { n: String(view.state.turns.length) })}
-            </button>
-          ) : null}
-          <Conversation
-            greeting={
-              showAll || !told ? { text: GREETING[replyLanguage], language: replyLanguage } : null
-            }
-            turns={turns}
-            voices={session.voices}
-            pendingText={session.pendingText}
-            thinking={thinking}
-            progress={session.progress}
-            m={m}
-          />
-          {!told && !thinking ? (
-            <button
-              type="button"
-              onClick={tryExample}
-              className="press border-primary text-primary inline-flex min-h-14 items-center justify-center gap-2 self-start rounded-2xl border-2 px-5 text-lg font-semibold"
-            >
-              <PlayIcon className="size-5" />
-              {m.tryExample}
-            </button>
-          ) : null}
-          {question && told && !thinking ? (
-            <QuestionCard
-              question={question}
-              language={replyLanguage}
-              disabled={thinking || micState === "listening"}
-              m={m}
-              onAnswer={(a) => void session.answer(question.factKey, a)}
-            />
-          ) : null}
-          <div ref={bottom} />
-
-          {/* 3. What the family may be owed, once there is something to go on. */}
-          {told ? (
-            <section aria-label={m.tabHaq} className="-mx-4 sm:-mx-6">
-              <HaqTab
-                state={view.state}
-                evaluation={evaluation}
-                lang={lang}
-                m={m}
-                onOpenScript={setScriptId}
-              />
-            </section>
-          ) : null}
-        </div>
-      </main>
-
-      {micProblem ? (
-        <div className={`${COLUMN} pb-2`}>
-          <MicHelp
-            problem={micProblem}
-            m={m}
-            onRetry={() => {
-              setMicProblem(null);
-              onMic();
-            }}
-            onType={() => {
-              setMicProblem(null);
-              if (wide) flowBox.current?.focus();
-              else setTyping(true);
-            }}
-            onClose={() => setMicProblem(null)}
-          />
-        </div>
+      {question && told && !thinking ? (
+        <QuestionCard
+          question={question}
+          disabled={thinking || micState === "listening"}
+          m={m}
+          onAnswer={(a) => void session.answer(question.factKey, a)}
+        />
       ) : null}
+      <div ref={bottom} />
+    </div>
+  );
 
-      {wide ? (
-        <div className="border-line border-t">
-          <div className={`${COLUMN} pt-3 pb-4`}>
+  const owed = (
+    <section aria-labelledby="haq-total">
+      <HaqTab
+        state={view.state}
+        evaluation={evaluation}
+        lang={lang}
+        m={m}
+        onOpenScript={setScriptId}
+      />
+    </section>
+  );
+  const howTo = <HowItWorks lang={lang} busy={thinking} onExample={tryExample} />;
+
+  const micHelp = micProblem ? (
+    <MicHelp
+      problem={micProblem}
+      m={m}
+      onRetry={() => {
+        setMicProblem(null);
+        onMic();
+      }}
+      onType={() => {
+        setMicProblem(null);
+        if (wide) flowBox.current?.focus();
+        else setTyping(true);
+      }}
+      onClose={() => setMicProblem(null)}
+    />
+  ) : null;
+
+  const overlay = script ? (
+    <SpeakForMe script={script} lang={lang} m={m} onClose={closeScript} />
+  ) : null;
+
+  if (wide) {
+    return (
+      <TwoPane
+        header={header}
+        talkLabel={guide.conversation[lang]}
+        talk={talk}
+        talkRef={talkPane}
+        input={
+          <div className="flex flex-col gap-2">
+            {micHelp}
             <WideInput
               m={m}
               lang={lang}
@@ -344,24 +317,73 @@ function CaseScreen({ caseId }: { caseId: string }) {
               onSend={(text, mode) => void session.sayText(text, mode)}
             />
           </div>
-        </div>
-      ) : (
-        <Dock
-          m={m}
-          micState={micState}
-          startedAt={recorder.startedAt}
-          liveText={recorder.liveText}
-          analyser={recorder.analyser}
-          notice={session.notice}
-          busy={thinking}
-          typing={typing}
-          setTyping={setTyping}
-          onMic={onMic}
-          onSend={(text, mode) => void session.sayText(text, mode)}
-        />
-      )}
+        }
+        results={
+          told ? (
+            <>
+              {urgent("full")}
+              {owed}
+            </>
+          ) : (
+            howTo
+          )
+        }
+        overlay={overlay}
+      />
+    );
+  }
 
-      {script ? <SpeakForMe script={script} lang={lang} m={m} onClose={closeScript} /> : null}
-    </div>
+  return (
+    <OneColumn
+      header={header}
+      scrollerRef={scroller}
+      body={
+        <>
+          {told && top ? (
+            <>
+              {cardHidden ? (
+                // A zero-height sticky anchor: the bar floats over the page without moving it.
+                <div className="sticky top-0 z-10 -mx-4 h-0">
+                  <div className="bg-canvas/95 px-4 pt-2 pb-2 backdrop-blur">{urgent("bar")}</div>
+                </div>
+              ) : null}
+              <div ref={fullCard}>{urgent("full")}</div>
+            </>
+          ) : null}
+          {view.state.turns.length > 2 ? (
+            <button
+              type="button"
+              onClick={() => setShowAll((v) => !v)}
+              className="press text-primary self-center rounded-md px-3 py-1.5 text-sm font-medium underline underline-offset-4"
+            >
+              {showAll
+                ? m.hideEarlier
+                : t(lang, "showEarlier", { n: String(view.state.turns.length) })}
+            </button>
+          ) : null}
+          {talk}
+          {told ? owed : howTo}
+        </>
+      }
+      footer={
+        <>
+          {micHelp ? <div className="px-4 pb-2">{micHelp}</div> : null}
+          <Dock
+            m={m}
+            micState={micState}
+            startedAt={recorder.startedAt}
+            liveText={recorder.liveText}
+            analyser={recorder.analyser}
+            notice={session.notice}
+            busy={thinking}
+            typing={typing}
+            setTyping={setTyping}
+            onMic={onMic}
+            onSend={(text, mode) => void session.sayText(text, mode)}
+          />
+        </>
+      }
+      overlay={overlay}
+    />
   );
 }

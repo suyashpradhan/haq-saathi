@@ -9,7 +9,6 @@ import { NALSA_NUMBER } from "@/rules/entitlements";
 import type { EntitlementResult, ScriptId } from "@/rules/types";
 import { SCRIPT_TITLES } from "@/scripts";
 import { ChevronIcon, ClockIcon, LinkIcon, PhoneIcon } from "../ui/icons";
-import { SpeakButton } from "../ui/SpeakButton";
 import { StatusBadge } from "../ui/StatusBadge";
 import { FactChip } from "./FactChip";
 
@@ -26,12 +25,12 @@ function Documents({ items, m, id }: { items: string[]; m: Messages; id: string 
   const [done, setDone] = useState<Set<number>>(() => new Set());
   if (items.length === 0) return null;
   return (
-    <fieldset className="mt-4">
-      <legend className="text-base font-semibold">{m.documents}</legend>
-      <ul className="mt-2 space-y-2">
+    <fieldset className="mt-3">
+      <legend className="font-semibold">{m.documents}</legend>
+      <ul className="mt-1 space-y-0.5">
         {items.map((doc, i) => (
           <li key={doc}>
-            <label className="flex min-h-11 cursor-pointer items-center gap-3 text-lg">
+            <label className="flex min-h-9 cursor-pointer items-center gap-2.5">
               <input
                 type="checkbox"
                 id={`${id}-doc-${i}`}
@@ -43,7 +42,7 @@ function Documents({ items, m, id }: { items: string[]; m: Messages; id: string 
                     return next;
                   })
                 }
-                className="accent-pakka size-6 shrink-0"
+                className="accent-pakka size-4 shrink-0"
               />
               <span className={done.has(i) ? "text-ink-soft line-through" : ""}>{doc}</span>
             </label>
@@ -64,45 +63,29 @@ export function EntitlementCard({
   onOpenScript,
 }: EntitlementCardProps) {
   const ruledOut = e.status === "lagu_nahi";
-  const spoken = [e.plainName[lang], e.amountText[lang], e.reason[lang], e.whatWouldConfirm?.[lang]]
-    .filter(Boolean)
-    .join(". ");
   const facts = e.factsUsed.filter((k) => state.facts[k]);
 
   return (
-    <details className="bg-surface rounded-card shadow-card group">
-      <summary className="flex cursor-pointer list-none items-center gap-3 p-4 [&::-webkit-details-marker]:hidden">
+    <details className="group">
+      <summary className="hover:bg-canvas/70 flex min-h-14 cursor-pointer list-none items-center gap-3 px-4 py-3 [&::-webkit-details-marker]:hidden">
         <div className="min-w-0 flex-1">
-          <h3 id={`ent-${e.id}`} className="text-xl leading-tight font-bold">
+          <h3 id={`ent-${e.id}`} className="leading-snug font-semibold">
             {e.plainName[lang]}
           </h3>
-          <p
-            className={`mt-0.5 text-lg font-semibold ${ruledOut ? "text-ink-soft" : "text-primary"}`}
-          >
+          <p className={`text-sm ${ruledOut ? "text-ink-soft" : "text-primary font-medium"}`}>
             {e.amountText[lang]}
           </p>
-          <div className="mt-2">
-            <StatusBadge status={e.status} m={m} />
-          </div>
         </div>
-        <ChevronIcon className="text-ink-soft size-6 shrink-0 transition-transform group-open:rotate-180" />
+        <StatusBadge status={e.status} m={m} />
+        <ChevronIcon className="text-ink-soft size-4 shrink-0 transition-transform group-open:rotate-180" />
       </summary>
 
-      <div className="border-line border-t px-4 pt-3 pb-4">
-        <div className="flex items-start justify-between gap-3">
-          <p className="text-ink-soft text-base">{e.legalName}</p>
-          <SpeakButton
-            id={`ent:${e.id}`}
-            text={spoken}
-            language={lang}
-            label={m.listen}
-            stopLabel={m.stop}
-          />
-        </div>
+      <div className="bg-canvas/50 border-line border-t px-4 pt-3 pb-4 text-sm">
+        <p className="text-ink-soft text-xs">{e.legalName}</p>
 
-        <p className="mt-2 text-lg leading-snug">{e.reason[lang]}</p>
+        <p className="mt-2 leading-snug">{e.reason[lang]}</p>
         {e.whatWouldConfirm ? (
-          <p className="bg-maybe-soft mt-3 rounded-2xl px-4 py-3 text-lg leading-snug">
+          <p className="bg-maybe-soft mt-2.5 rounded-lg px-3 py-2 leading-snug">
             <span className="font-semibold">{m.toConfirm}</span> {e.whatWouldConfirm[lang]}
           </p>
         ) : null}
@@ -110,12 +93,12 @@ export function EntitlementCard({
         {!ruledOut ? (
           <>
             {e.deadlineText ? (
-              <p className="bg-canvas mt-3 flex items-start gap-2 rounded-2xl px-4 py-3 text-base leading-snug">
-                <ClockIcon className="text-maybe mt-0.5 size-5 shrink-0" />
+              <p className="bg-surface border-line mt-2.5 flex items-start gap-2 rounded-lg border px-3 py-2 leading-snug">
+                <ClockIcon className="text-maybe mt-0.5 size-4 shrink-0" />
                 <span>{e.deadlineText[lang]}</span>
               </p>
             ) : null}
-            <p className="mt-3 text-lg">
+            <p className="mt-2.5">
               <span className="font-semibold">{m.office}</span> {e.office[lang]}
             </p>
             <Documents items={e.documents.map((d) => d[lang])} m={m} id={e.id} />
@@ -123,9 +106,9 @@ export function EntitlementCard({
         ) : null}
 
         {facts.length > 0 ? (
-          <div className="mt-4">
-            <p className="text-base font-semibold">{m.basedOn}</p>
-            <ul className="mt-2 flex flex-col gap-2">
+          <div className="mt-3">
+            <p className="font-semibold">{m.basedOn}</p>
+            <ul className="mt-1.5 flex flex-col gap-1.5">
               {facts.map((k) => (
                 <FactChip key={k} factKey={k} state={state} lang={lang} m={m} />
               ))}
@@ -134,19 +117,19 @@ export function EntitlementCard({
         ) : null}
 
         {e.verifyWithLegalAid ? (
-          <p className="bg-primary-soft text-primary mt-4 inline-block rounded-full px-3 py-1 text-base font-semibold">
+          <p className="bg-primary-soft text-primary mt-3 inline-block rounded-md px-2 py-0.5 text-xs font-semibold">
             {m.verifyLegalAid}
           </p>
         ) : null}
 
         {!ruledOut && scripts.length > 0 ? (
-          <div className="mt-4 flex flex-col gap-2">
+          <div className="mt-3 flex flex-wrap gap-2">
             {scripts.map((id) => (
               <button
                 key={id}
                 type="button"
                 onClick={() => onOpenScript(id)}
-                className="press bg-primary min-h-14 rounded-2xl px-4 text-left text-lg font-bold text-white"
+                className="press bg-primary hover:bg-primary-strong min-h-10 rounded-lg px-3.5 text-left text-sm font-semibold text-white"
               >
                 {m.speakForMe}{" "}
                 <span className="font-normal text-white/85">· {SCRIPT_TITLES[id][lang]}</span>
@@ -155,7 +138,7 @@ export function EntitlementCard({
           </div>
         ) : null}
 
-        <footer className="border-line mt-4 border-t pt-3 text-base leading-snug">
+        <footer className="border-line mt-3 border-t pt-2.5 text-xs leading-snug">
           <p className="text-ink-soft">
             {m.source}{" "}
             {e.source.url ? (
@@ -166,20 +149,20 @@ export function EntitlementCard({
                 className="text-primary inline-flex items-center gap-1 underline underline-offset-2"
               >
                 {e.source.title}
-                <LinkIcon className="size-4 shrink-0" />
+                <LinkIcon className="size-3 shrink-0" />
               </a>
             ) : (
               e.source.title
             )}{" "}
             ({t(lang, "checkedOn", { date: formatDate(e.lastVerified, lang) })})
           </p>
-          <p className="text-ink-soft mt-2">
+          <p className="text-ink-soft mt-1.5">
             {m.disclaimer}{" "}
             <a
               href={`tel:${NALSA_NUMBER}`}
               className="text-primary inline-flex items-center gap-1 font-semibold"
             >
-              <PhoneIcon className="size-4" />
+              <PhoneIcon className="size-3" />
               {NALSA_NUMBER}
             </a>
           </p>

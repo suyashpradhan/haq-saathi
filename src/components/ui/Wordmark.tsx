@@ -8,7 +8,7 @@ export function Wordmark({
 }) {
   return (
     <span
-      className={`font-bold tracking-tight whitespace-nowrap ${onDark ? "text-white" : "text-primary"} ${size === "lg" ? "text-2xl" : "text-lg"}`}
+      className={`font-bold tracking-tight whitespace-nowrap ${onDark ? "text-white" : "text-primary"} ${size === "lg" ? "text-lg" : "text-base"}`}
     >
       <span className={size === "sm" ? "max-[420px]:sr-only" : undefined}>Haq Saathi </span>
       <span lang="hi" className="font-semibold">

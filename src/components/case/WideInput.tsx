@@ -44,20 +44,20 @@ export function WideInput(p: {
           onClick={p.onMic}
           disabled={p.micState === "thinking" || p.micState === "starting"}
           aria-pressed={listening}
-          className={`press inline-flex min-h-11 items-center gap-2 rounded-lg border px-3 text-base font-semibold disabled:opacity-60 ${
-            listening ? "bg-urgent border-urgent text-white" : "border-line bg-surface text-ink"
+          className={`press inline-flex min-h-9 items-center gap-1.5 rounded-lg border px-2.5 text-sm font-medium disabled:opacity-60 ${
+            listening ? "bg-urgent border-urgent text-white" : "border-line bg-surface text-ink hover:bg-canvas"
           }`}
         >
-          {listening ? <StopIcon className="size-5" /> : <MicIcon className="size-5" />}
+          {listening ? <StopIcon className="size-4" /> : <MicIcon className="size-4" />}
           {listening ? m.micStop : m.micSmall}
         </button>
         <a
           href="https://wisprflow.ai"
           target="_blank"
           rel="noreferrer"
-          className="text-primary inline-flex min-h-11 items-center gap-1.5 text-base font-semibold underline underline-offset-4"
+          className="text-ink-soft hover:text-primary inline-flex min-h-9 items-center gap-1 text-xs font-medium"
         >
-          <LinkIcon className="size-4" />
+          <LinkIcon className="size-3" />
           {landing.getFlow[p.lang]}
         </a>
       </div>

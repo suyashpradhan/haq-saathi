@@ -41,18 +41,18 @@ export function FactChip({
         aria-expanded={open}
         aria-controls={panel}
         onClick={() => setOpen((o) => !o)}
-        className={`press flex min-h-11 w-full flex-col items-start rounded-2xl border px-4 py-2 text-left ${
-          confirmed ? "border-pakka/40 bg-pakka-soft" : "border-line bg-canvas"
+        className={`press flex min-h-9 w-full flex-col items-start rounded-lg border px-3 py-1.5 text-left ${
+          confirmed ? "border-pakka/40 bg-pakka-soft" : "border-line bg-surface"
         }`}
       >
-        <span className="text-ink-soft text-sm">{capitalise(FACT_LABELS[factKey][lang])}</span>
-        <span className="text-lg font-semibold">{formatFactValue(factKey, fact.value, lang)}</span>
+        <span className="text-ink-soft text-xs">{capitalise(FACT_LABELS[factKey][lang])}</span>
+        <span className="font-semibold">{formatFactValue(factKey, fact.value, lang)}</span>
       </button>
       {open ? (
-        <div id={panel} className="animate-rise border-line bg-surface mt-2 rounded-2xl border p-3">
-          <p className="text-ink-soft text-sm font-semibold">{m[SOURCE_KEY[fact.source]]}</p>
-          <blockquote className="mt-1 text-lg leading-snug">“{fact.sourceQuote}”</blockquote>
-          <p className="text-ink-soft mt-1 text-sm">{m[STATUS_KEY[fact.status]]}</p>
+        <div id={panel} className="animate-rise border-line bg-surface mt-1.5 rounded-lg border p-2.5">
+          <p className="text-ink-soft text-xs font-semibold">{m[SOURCE_KEY[fact.source]]}</p>
+          <blockquote className="mt-1 leading-snug">“{fact.sourceQuote}”</blockquote>
+          <p className="text-ink-soft mt-1 text-xs">{m[STATUS_KEY[fact.status]]}</p>
         </div>
       ) : null}
     </li>

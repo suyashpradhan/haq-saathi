@@ -143,21 +143,22 @@ accidentTime, hospitalAdmissionTime, accidentPlace (city, area, state), victimNa
 The user is scared and not tech-savvy. Every screen must pass this test: a 55-year-old who has never used an app like this can do the main thing within 5 seconds without reading.
 
 - **Landing page first.** `/` is one screen: one line about the problem, "Start, just speak" and "Try an example story".
-- **One column, one flow, every screen size.** Top to bottom: the urgent card (with "Say this"), the latest exchange and the next question, then what the family may be owed. The input stays at the bottom: the Wispr Flow box on a laptop, the big mic (with "Type instead") on a phone. No tabs, no side panels.
+- **Laptop (>=1024px): a two-pane web layout (user decision, 30 Nov 2026).** Left pane: the conversation and the next question, with the Wispr Flow box pinned at the bottom. Right pane: "Most urgent now" (with "Say this") and the list of what the family may be owed; before anyone speaks, a "How this works" guide with "Try an example story". Each pane scrolls on its own. Visual reference: Linear / Stripe (white surfaces, thin grey borders, little colour, compact lists).
+- **Phone: one column.** The urgent card, the latest exchange and the question, then what is owed; the big mic (with "Type instead") docked at the bottom. No tabs, no side panels.
 - **Wispr Flow is the main input on a laptop.** A dictation box that Flow types into: text that arrives in bulk (Flow, paste, phone dictation) sends itself after 2s still, with "Sending…" and a "Wait, let me edit" button; typed text waits for Enter. Logged as input mode `flow`. The mic stays as a smaller second option.
 - **Talk, don't type.** No forms anywhere.
-- **Everything can be heard.** Every card and every reply has a speaker button that reads it aloud. Replies auto-play after each turn (respect browser autoplay: start after first user tap).
+- **Replies can be heard.** Replies auto-play after each turn (respect browser autoplay: start after first user tap); the latest reply has one "Play reply" button and "Say this" has its own play button. No speaker icons on every card (user decision, 30 Nov 2026).
 - **Plain words first, legal names second.** Card title: "Muft ilaaj Rs 1.5 lakh tak". Small grey line under it: "PM-RAHAT scheme". Never show section numbers as the headline.
 - **Money in Indian format:** Rs 1,50,000 or "1.5 lakh". Use the ₹ symbol.
 - **Urgent action always on top.** A sticky red/amber card "Abhi sabse zaroori" with a countdown (e.g., "Police confirmation: 19 ghante bache") and one button: "Ye boliye" (opens the script).
 - **Three status colours only:** green Pakka, amber Ho sakta hai, grey Lagu nahi. Each with an icon and a word, never colour alone.
-- **Big and calm:** base font 18px, headings 24-28px, tap targets at least 56px on phones (44px on the laptop workspace), high contrast, lots of space, no tiny grey text for anything important. Works perfectly at 360px wide and at 1440px.
+- **Calm and readable, web-app sized:** 16px root, 15px body text, 16-18px headings in the app (bigger only on the landing hero and in "Say this"), tap targets at least 48px on phones (40px on a laptop), high contrast, no tiny grey text for anything important. Works at 360px wide and at 1440px.
 - **Speak-for-me mode:** full-screen, black text on white, 32px+, one big "Sunaiye" (play) button, and the same text in English below for the desk person.
 - **Confirmation by voice or two buttons:** "Haan" (green) and "Nahi" (grey), 56px tall, side by side.
 - **Gentle states:** "Sun rahe hain..." while recording (pulsing mic + live waveform), "Samajh rahe hain..." while processing, friendly retry on errors. Never show a stack trace or raw JSON.
 - **Language:** UI strings in English by default with a Hindi (Devanagari) toggle; replies in the language the user spoke. Kannada supported for speech.
 - **Calm tone in copy:** short sentences, no jargon, no blame, no fear words. One emotional line only at the start: "Aap akele nahi hain. Ek ek karke samjhte hain."
-- **Visual style:** a plain public-service look: clean, calm, trustworthy. Light grey-white background, one deep navy primary, status colours as above. No national emblem, tricolour, ministry names or government branding; the header says "Independent information service · Not a government website". Rounded cards, soft shadows. Use a Devanagari-friendly font (Noto Sans Devanagari) alongside Inter. No stock photos, no illustrations of accidents.
+- **Visual style:** a plain, clean web-app look: calm, trustworthy. Light grey background, white surfaces, one deep teal primary, status colours as above. No national emblem, tricolour, ministry names or government branding; the header says "Independent information service · Not a government website". Rounded cards, soft shadows. Use a Devanagari-friendly font (Noto Sans Devanagari) alongside Inter. No stock photos, no illustrations of accidents.
 
 ## 10. Example case (the "Try an example story" button and the video)
 

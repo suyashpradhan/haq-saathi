@@ -35,30 +35,30 @@ export function CaseHeader({
       <header
         className={`flex items-center justify-between gap-2 ${
           wide
-            ? "border-line bg-canvas border-b px-6 py-3"
-            : "border-line bg-canvas border-b px-4 py-2"
+            ? "border-line bg-surface h-14 border-b px-5"
+            : "border-line bg-surface border-b px-4 py-2"
         }`}
       >
         <div className={`min-w-0 ${wide ? "flex items-center gap-4" : ""}`}>
           <h1>
             <Link href="/" className="rounded-md">
-              <Wordmark size={wide ? "lg" : "sm"} />
+              <Wordmark size="sm" />
             </Link>
           </h1>
           {wide && view ? (
-            <p className="border-line text-ink-soft border-l pl-4 text-lg">
-              <span className="text-ink font-semibold">{m.caseLiveTitle}</span>
+            <p className="border-line text-ink-soft border-l pl-4 text-sm">
+              <span className="text-ink font-medium">{m.caseLiveTitle}</span>
               {typeof victim === "string" ? (
                 <span> · {t(lang, "caseVictim", { name: victim })}</span>
               ) : null}
             </p>
           ) : null}
           {view ? (
-            <p className={`flex flex-wrap items-center gap-1.5 text-sm ${wide ? "" : "mt-0.5"}`}>
+            <p className={`flex flex-wrap items-center gap-1.5 text-xs ${wide ? "" : "mt-0.5"}`}>
               {fellBack ? (
                 <span
                   title={m.voiceFallbackNote}
-                  className="bg-maybe-soft text-maybe rounded-full px-2 py-0.5 font-semibold"
+                  className="bg-maybe-soft text-maybe rounded-md px-1.5 py-0.5 font-medium"
                 >
                   {m.voiceFallback}
                   <span className="sr-only">: {m.voiceFallbackNote}</span>
@@ -66,7 +66,7 @@ export function CaseHeader({
               ) : (
                 <span
                   title={view.mode.notes.join(" ")}
-                  className={`rounded-full px-2 py-0.5 font-semibold ${live ? "bg-pakka-soft text-pakka" : "bg-nahi-soft text-nahi"}`}
+                  className={`rounded-md px-1.5 py-0.5 font-medium ${live ? "bg-pakka-soft text-pakka" : "bg-nahi-soft text-nahi"}`}
                 >
                   {live ? m.voiceLive : m.voiceDemo}
                 </span>
@@ -80,11 +80,11 @@ export function CaseHeader({
             type="button"
             onClick={() => setMuted(!muted)}
             aria-pressed={muted}
-            className={`press inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-full border px-2.5 text-base font-medium ${
-              muted ? "border-ink bg-ink text-white" : "border-line bg-surface text-ink-soft"
+            className={`press inline-flex min-h-9 min-w-9 items-center justify-center rounded-lg border px-2 text-sm font-medium ${
+              muted ? "border-ink bg-ink text-white" : "border-line bg-surface text-ink-soft hover:bg-canvas"
             }`}
           >
-            {muted ? <MuteIcon className="size-5" /> : <SpeakerIcon className="size-5" />}
+            {muted ? <MuteIcon className="size-4" /> : <SpeakerIcon className="size-4" />}
             <span className="sr-only">{m.soundOff}</span>
           </button>
           <LanguageToggle

@@ -4,8 +4,27 @@
     {
       "name": "haq-saathi-dev",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev"],
+      "runtimeArgs": [
+        "run",
+        "dev"
+      ],
       "port": 3000
+    },
+    {
+      "name": "haq-saathi-keyless",
+      "runtimeExecutable": "env",
+      "runtimeArgs": [
+        "LLM_PROVIDER=fixture",
+        "SARVAM_API_KEY=",
+        "ANTHROPIC_API_KEY=",
+        "OPENAI_API_KEY=",
+        "npx",
+        "next",
+        "dev",
+        "-p",
+        "3104"
+      ],
+      "port": 3104
     }
   ]
 }
