@@ -8,7 +8,7 @@ import { SpeakButton } from "../ui/SpeakButton";
 import type { Progress } from "./useCaseSession";
 
 type ConversationProps = {
-  greeting: { text: string; language: Language };
+  greeting: { text: string; language: Language } | null;
   turns: Turn[];
   voices: Record<string, TtsSource>;
   pendingText: string | null;
@@ -91,7 +91,15 @@ export function Conversation({
         : m.thinking;
   return (
     <ol className="flex flex-col gap-3" aria-label={m.saathi}>
-      <Bubble id="greeting" role="saathi" text={greeting.text} language={greeting.language} m={m} />
+      {greeting ? (
+        <Bubble
+          id="greeting"
+          role="saathi"
+          text={greeting.text}
+          language={greeting.language}
+          m={m}
+        />
+      ) : null}
       {turns.map((t) => (
         <Bubble
           key={t.turnId}

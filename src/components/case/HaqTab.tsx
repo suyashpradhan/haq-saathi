@@ -6,10 +6,10 @@ import { t } from "@/i18n";
 import { formatInr } from "@/rules/money";
 import type { EntitlementStatus, Evaluation, ScriptId } from "@/rules/types";
 import { activeScriptIds, SCRIPT_ENTITLEMENT } from "@/scripts";
-import { StatusBadge } from "../ui/StatusBadge";
+import { ChevronIcon } from "../ui/icons";
 import { EntitlementCard } from "./EntitlementCard";
 
-const GROUPS: EntitlementStatus[] = ["pakka", "ho_sakta_hai", "lagu_nahi"];
+const RANK: Record<EntitlementStatus, number> = { pakka: 0, ho_sakta_hai: 1, lagu_nahi: 2 };
 
 /** Aapka haq: what the family may be owed, grouped by how sure we are. */
 export function HaqTab({
@@ -28,59 +28,47 @@ export function HaqTab({
   const scripts = activeScriptIds(evaluation);
   const knowsAnything = Object.keys(state.facts).length > 0;
 
+  const card = (e: Evaluation["entitlements"][number]) => (
+    <EntitlementCard
+      key={e.id}
+      e={e}
+      state={state}
+      scripts={scripts.filter((s) => SCRIPT_ENTITLEMENT[s] === e.id)}
+      lang={lang}
+      m={m}
+      onOpenScript={onOpenScript}
+    />
+  );
+  const open = evaluation.entitlements
+    .filter((e) => e.status !== "lagu_nahi")
+    .sort((x, y) => RANK[x.status] - RANK[y.status]);
+  const ruledOut = evaluation.entitlements.filter((e) => e.status === "lagu_nahi");
+
   return (
-    <div className="flex flex-col gap-6 px-4 py-5">
-      <section
-        aria-labelledby="haq-total"
-        className="bg-primary rounded-card shadow-card p-5 text-white"
-      >
-        <h2 id="haq-total" className="text-lg font-medium text-white/90">
+    <div className="flex flex-col gap-4 px-4 py-5">
+      <section aria-labelledby="haq-total" className="bg-primary-soft rounded-card px-5 py-4">
+        <h2 id="haq-total" className="text-ink-soft text-base font-medium">
           {m.haqTotalLabel}
         </h2>
-        <p className="mt-1 text-[2rem] leading-tight font-bold">
+        <p className="text-primary text-[2rem] leading-tight font-bold">
           {t(lang, "haqTotalAmount", { amount: formatInr(evaluation.totalMaxAmount) })}
         </p>
-        <p className="mt-2 text-base leading-snug text-white/90">{m.haqTotalNote}</p>
+        <p className="text-ink-soft mt-1 text-base leading-snug">{m.haqTotalNote}</p>
       </section>
 
       {!knowsAnything ? <p className="text-ink-soft text-lg">{m.haqEmpty}</p> : null}
 
-      {GROUPS.map((status) => {
-        const items = evaluation.entitlements.filter((e) => e.status === status);
-        if (items.length === 0) return null;
-        return (
-          <section
-            key={status}
-            aria-label={
-              m[
-                status === "pakka"
-                  ? "statusPakka"
-                  : status === "ho_sakta_hai"
-                    ? "statusMaybe"
-                    : "statusNahi"
-              ]
-            }
-          >
-            <h2 className="mb-3 flex items-center gap-2">
-              <StatusBadge status={status} m={m} />
-              <span className="text-ink-soft text-base">({items.length})</span>
-            </h2>
-            <div className="flex flex-col gap-4">
-              {items.map((e) => (
-                <EntitlementCard
-                  key={e.id}
-                  e={e}
-                  state={state}
-                  scripts={scripts.filter((s) => SCRIPT_ENTITLEMENT[s] === e.id)}
-                  lang={lang}
-                  m={m}
-                  onOpenScript={onOpenScript}
-                />
-              ))}
-            </div>
-          </section>
-        );
-      })}
+      <div className="flex flex-col gap-3">{open.map(card)}</div>
+
+      {ruledOut.length > 0 ? (
+        <details className="group">
+          <summary className="text-ink-soft flex min-h-11 cursor-pointer list-none items-center gap-2 text-base font-semibold [&::-webkit-details-marker]:hidden">
+            {t(lang, "notForCase", { n: String(ruledOut.length) })}
+            <ChevronIcon className="size-5 transition-transform group-open:rotate-180" />
+          </summary>
+          <div className="mt-2 flex flex-col gap-3">{ruledOut.map(card)}</div>
+        </details>
+      ) : null}
     </div>
   );
 }

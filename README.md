@@ -14,7 +14,7 @@ You need Docker. No API keys are needed.
 docker-compose up --build
 ```
 
-Then open http://localhost:3000. The landing page explains the problem, how it works and the seven entitlements. Click **Watch the demo case** to see it play, or **Start a case** to try your own story.
+Then open http://localhost:3000. Click **Start, just speak** to try your own story, or **Watch a demo** to see the Ramesh case play.
 
 <img src="docs/screenshots/landing.png" alt="Landing page: the law already owes the family money and care; most families never claim it. Start a case or watch the demo case">
 

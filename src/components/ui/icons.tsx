@@ -163,3 +163,14 @@ export const OfflineIcon = (p: IconProps) => (
     <path d="m4 4 16 16" />
   </Icon>
 );
+export const ChevronIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="m6 9 6 6 6-6" />
+  </Icon>
+);
+export const ChatIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M4.5 6.5a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H10l-4 3.5v-3.5h0.5a2 2 0 0 1-2-2z" />
+    <path d="M8.5 9.5h7M8.5 12.5h4.5" />
+  </Icon>
+);

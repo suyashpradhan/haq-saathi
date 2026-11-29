@@ -28,10 +28,19 @@ type SpeakerApi = {
 
 const SpeakerContext = createContext<SpeakerApi | null>(null);
 
+/** Neural voices (Edge "Natural", Chrome "Google", Apple "Premium") sound far less robotic. */
+const NATURAL = /natural|neural|online|premium|enhanced|google/i;
+
 function pickVoice(locale: string): SpeechSynthesisVoice | undefined {
-  const voices = window.speechSynthesis.getVoices();
   const lang = locale.slice(0, 2);
-  return voices.find((v) => v.lang === locale) ?? voices.find((v) => v.lang.startsWith(lang));
+  const matching = window.speechSynthesis
+    .getVoices()
+    .filter((v) => v.lang.replace("_", "-") === locale || v.lang.startsWith(lang));
+  const score = (v: SpeechSynthesisVoice) =>
+    (NATURAL.test(v.name) ? 4 : 0) +
+    (v.lang.replace("_", "-") === locale ? 2 : 0) +
+    (v.localService ? 0 : 1);
+  return matching.sort((a, b) => score(b) - score(a))[0];
 }
 
 /** One voice at a time for the whole case screen. */
@@ -64,7 +73,7 @@ export function SpeakerProvider({ children }: { children: ReactNode }) {
         if (!("speechSynthesis" in window)) return done();
         const u = new SpeechSynthesisUtterance(text);
         u.lang = locale;
-        u.rate = 0.95;
+        u.rate = 1;
         u.volume = 1;
         const voice = pickVoice(locale);
         if (voice) u.voice = voice;

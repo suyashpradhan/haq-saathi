@@ -44,12 +44,12 @@ export function UrgentCard({
     : action.id === "record_witness"
       ? { label: m.recordWitnessCta, onClick: onRecordWitness }
       : null;
-  const ctaTone = critical ? "text-urgent" : "text-maybe";
+  const ctaTone = critical ? "text-urgent-strong" : "text-urgent";
 
   if (variant === "bar") {
     return (
       <div
-        className={`animate-rise shadow-card flex items-center gap-3 rounded-2xl px-4 py-2.5 text-white ${critical ? "bg-urgent" : "bg-maybe"}`}
+        className={`animate-rise shadow-card flex items-center gap-3 rounded-2xl px-4 py-2.5 text-white ${critical ? "bg-urgent-strong" : "bg-urgent"}`}
       >
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-semibold text-white">
@@ -80,7 +80,7 @@ export function UrgentCard({
   return (
     <section
       aria-labelledby="urgent-title"
-      className={`animate-rise rounded-card shadow-card p-4 text-white ${critical ? "bg-urgent" : "bg-maybe"}`}
+      className={`animate-rise rounded-card shadow-card p-4 text-white ${critical ? "bg-urgent-strong" : "bg-urgent"}`}
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">

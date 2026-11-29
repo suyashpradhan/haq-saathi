@@ -17,7 +17,15 @@ const STATUS = {
  * Every fact the case rests on, for the helper beside the family: the value,
  * how sure we are, and the exact words it came from. Nothing here is guessed.
  */
-export function FactsPanel({ state, lang, m }: { state: CaseState; lang: UiLanguage; m: Messages }) {
+export function FactsPanel({
+  state,
+  lang,
+  m,
+}: {
+  state: CaseState;
+  lang: UiLanguage;
+  m: Messages;
+}) {
   const facts = FACT_KEYS.flatMap((key) => {
     const fact = state.facts[key];
     return fact ? [fact] : [];
@@ -42,7 +50,9 @@ export function FactsPanel({ state, lang, m }: { state: CaseState; lang: UiLangu
                     {formatFactValue(fact.key, fact.value, lang)}
                   </p>
                 </div>
-                <span className={`shrink-0 rounded px-2 py-0.5 text-sm font-semibold ${status.cls}`}>
+                <span
+                  className={`shrink-0 rounded px-2 py-0.5 text-sm font-semibold ${status.cls}`}
+                >
                   {m[status.key]}
                 </span>
               </div>

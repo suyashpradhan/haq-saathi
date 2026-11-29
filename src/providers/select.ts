@@ -7,7 +7,7 @@ import {
   type FixtureTranscript,
   type SpeechToText,
 } from "./stt";
-import { BrowserTTS, SarvamTTS, type TextToSpeech } from "./tts";
+import { BrowserTTS, RecordedTTS, SarvamTTS, type TextToSpeech } from "./tts";
 
 export type Providers = { llm: LLM; stt: SpeechToText; tts: TextToSpeech };
 
@@ -25,7 +25,9 @@ export function selectProviders(
   config: ProviderConfig,
   opts: { demo: boolean; fixtures: DemoFixtures },
 ): Providers {
-  const tts: TextToSpeech = config.sarvam ? new SarvamTTS(config.sarvam.apiKey) : new BrowserTTS();
+  const tts: TextToSpeech = new RecordedTTS(
+    config.sarvam ? new SarvamTTS(config.sarvam.apiKey) : new BrowserTTS(),
+  );
   if (opts.demo) {
     return {
       llm: new FixtureLLM(opts.fixtures.answers),

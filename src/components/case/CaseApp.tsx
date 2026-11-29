@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Language } from "@/domain/language";
-import { messages } from "@/i18n";
+import { messages, t } from "@/i18n";
 import { toSpeechLocale } from "@/providers/speechLanguage";
 import { GREETING } from "@/reply/templates";
 import type { ScriptId } from "@/rules/types";
@@ -33,7 +33,7 @@ import { useDemoDirector } from "./useDemoDirector";
 import { useWide } from "../client/useWide";
 import { FactsPanel } from "./FactsPanel";
 import { WideInput } from "./WideInput";
-import { Workspace } from "./Workspace";
+import { Workspace, type SideTab } from "./Workspace";
 
 /** Phones (and narrow windows) keep the one-column tab layout, centred. */
 const PHONE_FRAME =
@@ -55,6 +55,8 @@ function CaseScreen({ caseId }: { caseId: string }) {
   const speaker = useSpeaker();
   const wide = useWide();
   const [tab, setTab] = useState<TabId>("now");
+  const [sideTab, setSideTab] = useState<SideTab>("haq");
+  const [showAll, setShowAll] = useState(false);
   const talkScroller = useRef<HTMLDivElement>(null);
   const flowBox = useRef<HTMLTextAreaElement>(null);
   const [scriptId, setScriptId] = useState<ScriptId | null>(null);
@@ -216,14 +218,11 @@ function CaseScreen({ caseId }: { caseId: string }) {
     void playSummary();
   }, [playSummary, speaker]);
 
-  // On a laptop every section is already on screen: "go to a tab" scrolls to it instead.
+  // On a laptop "now" is always on screen; the other tabs live in the side panel.
   const go = useCallback(
     (target: TabId) => {
       if (!wide) return setTab(target);
-      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      document
-        .getElementById(`ws-${target}`)
-        ?.scrollIntoView({ block: "start", behavior: reduce ? "auto" : "smooth" });
+      if (target !== "now") setSideTab(target);
     },
     [wide],
   );
@@ -322,7 +321,7 @@ function CaseScreen({ caseId }: { caseId: string }) {
 
   if (!view) {
     return (
-      <div className={wide ? "flex h-dvh flex-col" : PHONE_FRAME}>
+      <div className="flex h-dvh flex-col">
         <CaseHeader view={null} lang={lang} setLang={setLang} m={m} wide={wide} />
         <main className="flex flex-1 flex-col items-center justify-center gap-4 px-6 text-center">
           {phase === "failed" ? (
@@ -377,9 +376,22 @@ function CaseScreen({ caseId }: { caseId: string }) {
       {isDemo && view.state.turns.length === 0 ? (
         <p className="text-ink-soft text-base">{m.demoHint}</p>
       ) : null}
+      {view.state.turns.length > 2 ? (
+        <button
+          type="button"
+          onClick={() => setShowAll((v) => !v)}
+          className="press text-primary self-center rounded-full px-4 py-2 text-base font-semibold underline underline-offset-4"
+        >
+          {showAll ? m.hideEarlier : t(lang, "showEarlier", { n: String(view.state.turns.length) })}
+        </button>
+      ) : null}
       <Conversation
-        greeting={{ text: GREETING[replyLanguage], language: replyLanguage }}
-        turns={view.state.turns}
+        greeting={
+          showAll || view.state.turns.length === 0
+            ? { text: GREETING[replyLanguage], language: replyLanguage }
+            : null
+        }
+        turns={showAll ? view.state.turns : view.state.turns.slice(-2)}
         voices={session.voices}
         pendingText={session.pendingText}
         thinking={thinking}
@@ -424,7 +436,9 @@ function CaseScreen({ caseId }: { caseId: string }) {
       added={session.added}
       notice={session.notice}
       pickLanguage={
-        view.mode.stt === "browser" && !isDemo ? { value: witnessLang, set: setWitnessLanguage } : null
+        view.mode.stt === "browser" && !isDemo
+          ? { value: witnessLang, set: setWitnessLanguage }
+          : null
       }
       answering={thinking}
       onRecord={onWitness}
@@ -506,9 +520,10 @@ function CaseScreen({ caseId }: { caseId: string }) {
         <Workspace
           m={m}
           header={header}
-          talkRef={talkScroller}
-          talk={<div className="flex flex-col gap-4 px-4 py-4">{talk}</div>}
-          talkFooter={
+          mainRef={talkScroller}
+          top={urgent("full")}
+          main={talk}
+          mainFooter={
             isDemo ? (
               session.notice ? (
                 <NoticeBar notice={session.notice} m={m} />
@@ -529,22 +544,18 @@ function CaseScreen({ caseId }: { caseId: string }) {
               />
             )
           }
-          owed={
-            <div id="ws-haq">
-              {top ? <div className="px-4 pt-4">{urgent("full")}</div> : null}
-              {haq}
-            </div>
-          }
-          evidence={
-            <>
+          sideTab={sideTab}
+          onSideTab={setSideTab}
+          side={
+            sideTab === "haq" ? (
+              haq
+            ) : sideTab === "facts" ? (
               <FactsPanel state={view.state} lang={lang} m={m} />
-              <div id="ws-gawah" className="border-line scroll-mt-2 border-t">
-                {gawah}
-              </div>
-              <div id="ws-kagaz" className="border-line scroll-mt-2 border-t">
-                {kagaz}
-              </div>
-            </>
+            ) : sideTab === "gawah" ? (
+              gawah
+            ) : (
+              kagaz
+            )
           }
           bottom={
             <>
@@ -571,7 +582,9 @@ function CaseScreen({ caseId }: { caseId: string }) {
                   {cardHidden ? (
                     // A zero-height sticky anchor: the bar floats over the talk without moving it.
                     <div className="sticky top-0 z-10 -mx-4 h-0">
-                      <div className="bg-canvas/95 px-4 pt-2 pb-2 backdrop-blur">{urgent("bar")}</div>
+                      <div className="bg-canvas/95 px-4 pt-2 pb-2 backdrop-blur">
+                        {urgent("bar")}
+                      </div>
                     </div>
                   ) : null}
                   <div ref={fullCard} className="pt-4">

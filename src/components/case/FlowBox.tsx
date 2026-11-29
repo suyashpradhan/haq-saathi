@@ -98,7 +98,10 @@ export function FlowBox({
         send();
       }}
     >
-      <label htmlFor={id} className="text-primary-strong flex items-center gap-2 text-base font-bold">
+      <label
+        htmlFor={id}
+        className="text-primary-strong flex items-center gap-2 text-base font-bold"
+      >
         <span aria-hidden="true" className="bg-primary inline-block size-2.5 rounded-full" />
         {m.flowLabel}
       </label>
@@ -119,7 +122,7 @@ export function FlowBox({
         maxLength={2000}
         placeholder={m.flowPlaceholder}
         aria-describedby={`${id}-hint`}
-        className="placeholder:text-ink-soft mt-2 w-full resize-none rounded-lg bg-transparent text-lg leading-snug outline-none"
+        className="placeholder:text-ink-soft mt-2 w-full resize-none rounded-lg bg-transparent text-lg leading-snug outline-none focus-visible:outline-none"
       />
       {counting ? (
         <div aria-hidden="true" className="bg-primary-soft h-1 overflow-hidden rounded-full">

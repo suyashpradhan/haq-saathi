@@ -107,7 +107,7 @@ export const en = {
   kagazListen: "Hear the whole case",
   kagazListenHint: "Everything so far, in your language",
   kagazDiary: "What happened today? Tell me",
-  kagazDiaryHint: "For example: \"The police wrote the FIR\"",
+  kagazDiaryHint: 'For example: "The police wrote the FIR"',
   kagazDiaryDemo: "Demo: play the next diary note",
   kagazDiaryWorking: "Writing it in the diary...",
   kagazTimeline: "What has happened",
@@ -151,7 +151,8 @@ export const en = {
   madadTitle: "Help numbers",
   madadIntro: "These numbers are free and always open.",
   madadCall: "Call {number}",
-  madadDisclaimer: "Haq Saathi gives information, not legal advice. For proper advice, call free legal aid on {number}.",
+  madadDisclaimer:
+    "Haq Saathi gives information, not legal advice. For proper advice, call free legal aid on {number}.",
 
   micHelpTitle: "The microphone needs permission",
   micHelpSteps: "Tap the lock (🔒) in the address bar at the top, then set Microphone to Allow.",
@@ -168,10 +169,12 @@ export const en = {
   colOwed: "What the family is owed",
   colEvidence: "Facts and evidence",
   factsTitle: "Facts heard so far",
-  factsEmpty: "Nothing yet. Facts appear here as the family speaks, each with the words it came from.",
+  factsEmpty:
+    "Nothing yet. Facts appear here as the family speaks, each with the words it came from.",
   factConfidence: "{n}% sure",
   flowLabel: "Speak with Wispr Flow",
-  flowPlaceholder: "Hold your Wispr Flow shortcut and speak. The words appear here and send by themselves.",
+  flowPlaceholder:
+    "Hold your Wispr Flow shortcut and speak. The words appear here and send by themselves.",
   flowSending: "Sending in a moment…",
   flowWait: "Wait, let me edit",
   flowHint: "Enter sends now · Shift + Enter for a new line",
@@ -181,4 +184,9 @@ export const en = {
   caseDemoTitle: "Demo case",
   caseLiveTitle: "New case",
   caseVictim: "Victim: {name}",
+  tabFacts: "Heard",
+  showEarlier: "Show the whole conversation ({n})",
+  hideEarlier: "Show only the latest",
+  notForCase: "Not for this case ({n})",
+  caseDetails: "Case details",
 } as const satisfies Messages;

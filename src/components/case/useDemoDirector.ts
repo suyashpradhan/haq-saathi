@@ -90,8 +90,7 @@ export function useDemoDirector(d: {
 
   useEffect(() => {
     if (!isDemo || !auto || finished || busy) return;
-    const dwell =
-      previous === "turn" && d.muted ? readingTime(lastReply) : DWELL_MS[previous];
+    const dwell = previous === "turn" && d.muted ? readingTime(lastReply) : DWELL_MS[previous];
     const id = window.setTimeout(
       () => void nextRef.current(),
       d.speaking ? SPEECH_WATCHDOG_MS : dwell,

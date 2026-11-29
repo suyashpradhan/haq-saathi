@@ -24,7 +24,7 @@ export function CaseHeader({
   m: Messages;
   /** A live service failed on the last turn and a fallback answered. */
   fellBack?: boolean;
-  /** The laptop workspace: a navy bar with the case's title. */
+  /** The laptop workspace: a wider bar with the case's title. */
   wide?: boolean;
 }) {
   const { muted, setMuted } = useSpeaker();
@@ -34,18 +34,20 @@ export function CaseHeader({
     <>
       <header
         className={`flex items-center justify-between gap-2 ${
-          wide ? "bg-primary-strong px-5 py-2.5 text-white" : "border-line bg-canvas border-b px-4 py-2"
+          wide
+            ? "border-line bg-canvas border-b px-6 py-3"
+            : "border-line bg-canvas border-b px-4 py-2"
         }`}
       >
         <div className={`min-w-0 ${wide ? "flex items-center gap-4" : ""}`}>
           <h1>
             <Link href="/" className="rounded-md">
-              <Wordmark size={wide ? "lg" : "sm"} onDark={wide} />
+              <Wordmark size={wide ? "lg" : "sm"} />
             </Link>
           </h1>
           {wide && view ? (
-            <p className="border-l border-white/40 pl-4 text-lg">
-              <span className="font-semibold">
+            <p className="border-line text-ink-soft border-l pl-4 text-lg">
+              <span className="text-ink font-semibold">
                 {view.state.isDemo ? m.caseDemoTitle : m.caseLiveTitle}
               </span>
               {typeof victim === "string" ? (
@@ -93,7 +95,13 @@ export function CaseHeader({
             {muted ? <MuteIcon className="size-5" /> : <SpeakerIcon className="size-5" />}
             <span className="sr-only">{m.soundOff}</span>
           </button>
-          <LanguageToggle value={lang} onChange={setLang} label={m.languageLabel} compact />
+          <LanguageToggle
+            value={lang}
+            onChange={setLang}
+            label={m.languageLabel}
+            compact
+            spelled={wide}
+          />
         </div>
       </header>
       <OfflineBanner m={m} />

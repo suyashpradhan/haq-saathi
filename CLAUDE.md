@@ -80,7 +80,7 @@ Status rules:
 - LLM: provider interface, implementations for Anthropic and OpenAI, chosen by env `LLM_PROVIDER`; plus `fixture` provider for demo mode. Use structured JSON output validated by Zod, one retry on validation failure, then degrade gracefully.
 - Speech-to-text: Sarvam AI speech-to-text (handles Indian languages and code-mixing; check current Sarvam API docs for the model name and endpoint). Fallback: browser Web Speech API (hi-IN / en-IN / kn-IN). Demo: fixture transcripts.
 - Text-to-speech: Sarvam AI text-to-speech. Fallback: browser `speechSynthesis`. Demo: pre-generated audio files in `public/demo/` or browser TTS.
-- Vitest for tests, including golden-case evals for extraction and rules.
+- No automated tests: this is a demo prototype (user decision, 29 Nov 2026). Verify by running the app. `npm run check` = typecheck + lint.
 - Single Docker service, multi-stage build, Node 22 LTS, port 3000.
 
 Environment (all optional):
@@ -115,7 +115,6 @@ src/
   i18n/                   hi, en, kn strings
   components/             UI components
   demo/                   demo case fixtures (audio refs, transcripts, cached LLM outputs)
-tests/                    unit + golden-case evals
 docs/                     ARCHITECTURE.md, PROMPTS.md
 ```
 
@@ -163,7 +162,7 @@ The user is scared and not tech-savvy. Every screen must pass this test: a 55-ye
 - **Calm tone in copy:** short sentences, no jargon, no blame, no fear words. One emotional line only at the start: "Aap akele nahi hain. Ek ek karke samjhte hain."
 - **Visual style:** a plain public-service look: clean, calm, trustworthy. Light grey-white background, one deep navy primary, status colours as above. No national emblem, tricolour, ministry names or government branding; the header says "Independent information service · Not a government website". Rounded cards, soft shadows. Use a Devanagari-friendly font (Noto Sans Devanagari) alongside Inter. No stock photos, no illustrations of accidents.
 
-## 10. Demo case (used for keyless mode, tests, video)
+## 10. Demo case (used for keyless mode and the video)
 
 Bengaluru. Ramesh Kumar, 34, delivery rider, owns and rides his own insured two-wheeler, has a valid licence. Hit from behind by a white truck at about 9:40 PM on Hosur Road; the truck did not stop. Admitted to a hospital at about 12:30 AM (under 3 hours later). Fractured leg (grievous hurt), not life-threatening. Wife Sunita speaks Hinglish. A tea-stall owner saw a white truck whose number started with "KA 05". No FIR yet. Has an SBI account; Sunita is not sure about the Rs 20 debit.
 
@@ -182,5 +181,5 @@ Expected outcome: PM-RAHAT Pakka (clock: police confirmation within 24h); hit-an
 
 - Fresh clone + `docker-compose up` -> open http://localhost:3000 -> "Demo case dekhein" plays the whole Ramesh story end to end with entitlements, clocks, scripts, witness, and claim pack, with zero keys.
 - With keys set, a real spoken story in Hindi/Hinglish produces correct facts and entitlements.
-- `npm test` passes: rules unit tests, reducer tests, planner tests, golden-case extraction evals (fixture mode).
+- `npm run check` passes (typecheck + lint). No test suite.
 - No console errors, Lighthouse accessibility 90+ on the case screen.

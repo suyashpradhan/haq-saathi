@@ -144,8 +144,7 @@ export const api = {
     inputMode: "text" | "voice" | "flow",
     language?: Language,
     onProgress?: OnProgress,
-  ) =>
-    typed(await callTurn("/api/turn", json({ caseId, text, inputMode, language }), onProgress)),
+  ) => typed(await callTurn("/api/turn", json({ caseId, text, inputMode, language }), onProgress)),
   sayAudio: async (caseId: string, audio: Blob, language?: Language, onProgress?: OnProgress) => {
     const form = new FormData();
     form.set("caseId", caseId);

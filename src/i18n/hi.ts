@@ -106,7 +106,7 @@ export const hi = {
   kagazListen: "पूरी बात सुनिए",
   kagazListenHint: "अब तक की पूरी बात, आपकी भाषा में",
   kagazDiary: "आज क्या हुआ? बोलिए",
-  kagazDiaryHint: "जैसे: \"पुलिस ने FIR लिख ली\"",
+  kagazDiaryHint: 'जैसे: "पुलिस ने FIR लिख ली"',
   kagazDiaryDemo: "डेमो: अगली डायरी की बात चलाएँ",
   kagazDiaryWorking: "डायरी में लिख रहे हैं...",
   kagazTimeline: "अब तक क्या हुआ",
@@ -150,10 +150,12 @@ export const hi = {
   madadTitle: "मदद के नंबर",
   madadIntro: "ये नंबर मुफ़्त हैं और हमेशा चालू रहते हैं।",
   madadCall: "{number} पर कॉल करें",
-  madadDisclaimer: "हक़ साथी जानकारी देता है, कानूनी सलाह नहीं। पक्की सलाह के लिए मुफ़्त कानूनी मदद {number} पर बात कीजिए।",
+  madadDisclaimer:
+    "हक़ साथी जानकारी देता है, कानूनी सलाह नहीं। पक्की सलाह के लिए मुफ़्त कानूनी मदद {number} पर बात कीजिए।",
 
   micHelpTitle: "माइक की अनुमति चाहिए",
-  micHelpSteps: "ऊपर पता लिखने वाली पट्टी में ताले (🔒) के निशान को दबाइए, फिर Microphone को Allow कीजिए।",
+  micHelpSteps:
+    "ऊपर पता लिखने वाली पट्टी में ताले (🔒) के निशान को दबाइए, फिर Microphone को Allow कीजिए।",
   micHelpTry: "माइक फिर से",
   micHelpUnsupportedTitle: "यहाँ बोल कर नहीं बता सकते",
   micHelpUnsupportedSteps: "यह ब्राउज़र आवाज़ नहीं सुन पाता। Chrome में खोलिए, या लिख कर बताइए।",
@@ -180,4 +182,9 @@ export const hi = {
   caseDemoTitle: "डेमो केस",
   caseLiveTitle: "नया केस",
   caseVictim: "पीड़ित: {name}",
+  tabFacts: "सुना गया",
+  showEarlier: "पूरी बातचीत देखें ({n})",
+  hideEarlier: "सिर्फ़ ताज़ा बात देखें",
+  notForCase: "इस केस पर लागू नहीं ({n})",
+  caseDetails: "केस की जानकारी",
 } as const;

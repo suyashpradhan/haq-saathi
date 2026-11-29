@@ -58,7 +58,7 @@ export function WideInput(p: {
           className="text-primary inline-flex min-h-11 items-center gap-1.5 text-base font-semibold underline underline-offset-4"
         >
           <LinkIcon className="size-4" />
-          {landing.flow.getFlow[p.lang]}
+          {landing.getFlow[p.lang]}
         </a>
       </div>
     </div>
