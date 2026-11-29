@@ -11,7 +11,6 @@ import type { Notice } from "./useCaseSession";
 type DockProps = {
   m: Messages;
   micState: MicState;
-  isDemo: boolean;
   startedAt: number | null;
   liveText: string;
   analyser: RefObject<AnalyserNode | null>;
@@ -27,7 +26,7 @@ type DockProps = {
 export function Dock(p: DockProps) {
   const { m, micState } = p;
   const listening = micState === "listening";
-  const label = p.isDemo ? m.demoNext : listening ? m.micStop : m.micLabel;
+  const label = listening ? m.micStop : m.micLabel;
 
   return (
     <div className="bg-canvas shadow-dock relative px-4 pt-3 pb-3">
@@ -53,7 +52,7 @@ export function Dock(p: DockProps) {
         </div>
       ) : null}
 
-      {p.typing && !p.isDemo ? (
+      {p.typing ? (
         <div className="mb-3">
           <FlowBox
             id="type-box"
@@ -71,19 +70,13 @@ export function Dock(p: DockProps) {
       <div className="grid grid-cols-[1fr_auto_1fr] items-center">
         <span />
         <div className="flex flex-col items-center gap-1">
-          <MicButton
-            size="dock"
-            label={label}
-            state={micState}
-            variant={p.isDemo ? "play" : "mic"}
-            onPress={p.onMic}
-          />
+          <MicButton size="dock" label={label} state={micState} variant="mic" onPress={p.onMic} />
           <span aria-hidden="true" className="text-base font-semibold">
             {micState === "thinking" ? m.thinking : label}
           </span>
         </div>
         <div className="flex justify-end">
-          {!p.isDemo && !listening ? (
+          {!listening ? (
             <button
               type="button"
               onClick={() => p.setTyping(!p.typing)}

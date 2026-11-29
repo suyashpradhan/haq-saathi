@@ -40,8 +40,6 @@ export function viewCase(deps: PipelineDeps, caseId: string): CaseView {
 
 export type CreateCaseInput = {
   preferredLanguage?: Language;
-  /** Starts the bundled Ramesh story on its own clock. */
-  demo?: { storyStart: Date };
 };
 
 export async function createCase(
@@ -50,12 +48,8 @@ export async function createCase(
 ): Promise<
   CaseView & { greeting: { speech: string; display: string; language: Language }; tts: TtsResult }
 > {
-  const realNow = deps.realNow();
-  const clockOffsetMs = input.demo ? input.demo.storyStart.getTime() - realNow.getTime() : 0;
   const created = deps.store.createCase({
-    at: new Date(realNow.getTime() + clockOffsetMs).toISOString(),
-    isDemo: Boolean(input.demo),
-    clockOffsetMs,
+    at: deps.realNow().toISOString(),
     ...(input.preferredLanguage ? { preferredLanguage: input.preferredLanguage } : {}),
   });
   const view = viewCase(deps, created.caseId);

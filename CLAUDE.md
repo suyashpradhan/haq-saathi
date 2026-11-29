@@ -33,6 +33,8 @@ Design for the family first: if a feature needs reading a paragraph or filling a
 
 ## 3. What the product does (six parts, all voice-first)
 
+**Round 2 prototype scope (user decision, 30 Nov 2026):** the app ships ONE flow: tell (parts 1-2) -> what is owed (part 3) -> what to say (part 4), plus a keyless "Try an example story" button. Parts 5 (witness) and 6 (papers + diary), the side panels/tabs and the auto-playing demo replay were removed from the code; they come back in the finale build (2-12 Dec) if selected. Do not re-add them without asking.
+
 1. **Bolo kya hua (Corridor intake)**: user presses one big mic button and tells the story in any language. Live transcript. An LLM extracts structured facts into a typed CaseState. Every fact keeps the exact sentence it came from.
 2. **Agla sawaal (Next-question engine)**: the app asks, out loud, only the one missing fact that changes the most money or the most urgent deadline. Example: "Truck ka number kisi ne dekha?" Yes/no questions get big Haan/Nahi buttons as well as voice.
 3. **Aapka haq (Entitlements + clocks)**: a deterministic rules engine turns CaseState into entitlements with rupee amounts, status (Pakka / Ho sakta hai / Lagu nahi), deadlines, which office pays, documents needed, and the source rule. Live countdown clocks for the urgent ones (24h to reach hospital for PM-RAHAT, 24/48h police confirmation).
@@ -66,9 +68,9 @@ Status rules:
 1. **The LLM never decides money, eligibility, or deadlines.** LLMs do three things only: extract facts from speech, phrase questions/replies in the user's language, translate. Everything numeric comes from `src/rules`.
 2. **Facts have provenance.** Every fact in CaseState stores: value, confidence (0-1), sourceTurnId, sourceQuote (exact words), status (`heard` | `confirmed` | `conflicting`). Low-confidence facts that change money must be confirmed by the user (Haan/Nahi) before they move an entitlement to Pakka.
 3. **Never invent.** If the user did not say it, it is unknown. No guessing ages, times, vehicle numbers, or injuries.
-4. **Keyless demo mode is first-class.** With no API keys, `docker-compose up` must show the full product working: a "Demo case dekhein" button replays bundled sample audio, transcripts, and cached extraction results through the same pipeline. Real mode and demo mode share all code after the provider boundary.
-5. **Provider boundary.** Speech-to-text, LLM, and text-to-speech each sit behind an interface with at least two implementations (real + fallback/fixture). Missing keys never crash the app; they show a friendly "key not set, using demo/browser voice" chip.
-6. **Append-only event log.** Every turn, fact change, confirmation, recording, and generated document is an event. CaseState is derived from events. This gives an audit trail and makes demo replay trivial.
+4. **Keyless mode is first-class.** With no API keys and no `.env`, `docker-compose up` must show the whole flow working. With no model key, a deterministic word matcher (`src/extraction/matcher.ts`) extracts facts with exact quotes instead of the LLM, and replies use templates. "Try an example story" sends the CLAUDE.md section 10 story as an ordinary turn through the same pipeline.
+5. **Provider boundary.** Speech-to-text, LLM, and text-to-speech each sit behind an interface with at least two implementations (real + fallback/fixture). Missing keys never crash the app; they show a friendly "key not set, using the word matcher / browser voice" chip.
+6. **Append-only event log.** Every turn, fact change, confirmation, recording, and generated document is an event. CaseState is derived from events. This gives an audit trail and makes replay for debugging trivial.
 7. **Not legal advice.** Every entitlement card links to its source and shows "Jaankari hai, kanooni salah nahi. Muft kanooni madad: 15100". Never help fabricate or exaggerate a claim. Witness audio is hashed and timestamped, never edited.
 8. **Privacy.** If Aadhaar, bank account, or card numbers are spoken, mask them in transcripts and never send them to the LLM unmasked (regex redaction before extraction).
 
@@ -77,9 +79,9 @@ Status rules:
 - Next.js (App Router) + React + TypeScript (strict), Tailwind CSS
 - Zod for every boundary (API input/output, LLM JSON, rules input)
 - SQLite via Drizzle ORM + better-sqlite3 (single file at `/data/haq.db`, Docker volume)
-- LLM: provider interface, implementations for Anthropic, OpenAI and Sarvam (`sarvam-105b`, same key as Sarvam voice), chosen by env `LLM_PROVIDER`; plus `fixture` provider for demo mode. Use structured JSON output validated by Zod, one retry on validation failure, then degrade gracefully.
-- Speech-to-text: Sarvam AI speech-to-text (handles Indian languages and code-mixing; check current Sarvam API docs for the model name and endpoint). Fallback: browser Web Speech API (hi-IN / en-IN / kn-IN). Demo: fixture transcripts.
-- Text-to-speech: Sarvam AI text-to-speech. Fallback: browser `speechSynthesis`. Demo: pre-generated audio files in `public/demo/` or browser TTS.
+- LLM: provider interface, implementations for Anthropic, OpenAI and Sarvam (`sarvam-105b`, same key as Sarvam voice), chosen by env `LLM_PROVIDER`; plus a keyless `fixture` provider (no model: the word matcher extracts, templates reply). Use structured JSON output validated by Zod, one retry on validation failure, then degrade gracefully.
+- Speech-to-text: Sarvam AI speech-to-text (handles Indian languages and code-mixing; check current Sarvam API docs for the model name and endpoint). Fallback: browser Web Speech API (hi-IN / en-IN / kn-IN).
+- Text-to-speech: Sarvam AI text-to-speech. Fallback: recorded Sarvam clips in `public/voice/` (made with `VOICE_RECORD=1`), then browser `speechSynthesis`.
 - No automated tests: this is a demo prototype (user decision, 29 Nov 2026). Verify by running the app. `npm run check` = typecheck + lint.
 - Single Docker service, multi-stage build, Node 22 LTS, port 3000.
 
@@ -96,25 +98,22 @@ SARVAM_API_KEY=
 ```
 src/
   app/                    Next.js routes and API routes
-    page.tsx              Landing: problem, how it works, 7 entitlements, Wispr Flow, Start / Demo
-    case/[id]/            Main case screen (tabs)
+    page.tsx              Landing: one line, "Start, just speak", "Try an example story"
+    case/[id]/            The case screen: one column, one flow
     api/transcribe/       audio -> transcript (provider)
     api/turn/             transcript -> extract -> merge -> rules -> plan -> reply
+    api/confirm/          a Haan/Nahi tap on a fact
     api/tts/              text -> audio (provider)
-    api/witness/          witness audio -> transcript, translation, vehicle facts, hash
-    api/documents/        claim pack generation (HTML, print-to-PDF)
   domain/                 CaseState, Fact, Event types (Zod), event reducer
-  extraction/             LLM extraction prompts + parsers + redaction
+  extraction/             LLM extraction prompts + parsers + redaction + keyless word matcher
   rules/                  entitlements.ts, clocks.ts, evaluate.ts (pure functions, no I/O)
   planner/                next-question selection (value of information)
   reply/                  reply composer (LLM phrasing, templated facts)
   scripts/                speak-for-me script templates per situation
-  documents/              claim pack templates (Form I, PMSBY checklist, CPA letter, summary)
-  providers/              stt/, llm/, tts/ with real + fallback + fixture implementations
+  providers/              stt/, llm/, tts/ with real + fallback implementations
   db/                     drizzle schema, event store
   i18n/                   hi, en, kn strings
   components/             UI components
-  demo/                   demo case fixtures (audio refs, transcripts, cached LLM outputs)
 docs/                     ARCHITECTURE.md, PROMPTS.md
 ```
 
@@ -143,17 +142,15 @@ accidentTime, hospitalAdmissionTime, accidentPlace (city, area, state), victimNa
 
 The user is scared and not tech-savvy. Every screen must pass this test: a 55-year-old who has never used an app like this can do the main thing within 5 seconds without reading.
 
-- **Landing page first.** `/` explains the problem (real numbers from `src/rules/publicFacts.ts`), how it works, the 7 entitlements (built from `src/rules`), and how to speak with Wispr Flow, with two actions: "Start a case" and "Watch the demo case".
-- **Laptop: a 3-column case workspace.** Conversation (left, with the Wispr Flow box at the bottom), what the family is owed (middle, urgent card on top), facts and evidence (right: every fact with its exact quote and confidence, then witness and papers). Each column scrolls on its own.
-- **Phone: the tab layout.** Below 1024px the case screen keeps the bottom tabs, big mic and one primary action per screen.
-- **Wispr Flow is the main input on a laptop.** A dictation box that Flow types into: text that arrives in bulk (Flow, paste, phone dictation) sends itself after 2s still, with "Sending…" and a "Wait, let me edit" button; typed text waits for Enter. Logged as input mode `flow`. The mic stays as a smaller second option; witness recording stays mic-only (it needs the audio and its hash).
+- **Landing page first.** `/` is one screen: one line about the problem, "Start, just speak" and "Try an example story".
+- **One column, one flow, every screen size.** Top to bottom: the urgent card (with "Say this"), the latest exchange and the next question, then what the family may be owed. The input stays at the bottom: the Wispr Flow box on a laptop, the big mic (with "Type instead") on a phone. No tabs, no side panels.
+- **Wispr Flow is the main input on a laptop.** A dictation box that Flow types into: text that arrives in bulk (Flow, paste, phone dictation) sends itself after 2s still, with "Sending…" and a "Wait, let me edit" button; typed text waits for Enter. Logged as input mode `flow`. The mic stays as a smaller second option.
 - **Talk, don't type.** No forms anywhere.
 - **Everything can be heard.** Every card and every reply has a speaker button that reads it aloud. Replies auto-play after each turn (respect browser autoplay: start after first user tap).
 - **Plain words first, legal names second.** Card title: "Muft ilaaj Rs 1.5 lakh tak". Small grey line under it: "PM-RAHAT scheme". Never show section numbers as the headline.
 - **Money in Indian format:** Rs 1,50,000 or "1.5 lakh". Use the ₹ symbol.
 - **Urgent action always on top.** A sticky red/amber card "Abhi sabse zaroori" with a countdown (e.g., "Police confirmation: 19 ghante bache") and one button: "Ye boliye" (opens the script).
 - **Three status colours only:** green Pakka, amber Ho sakta hai, grey Lagu nahi. Each with an icon and a word, never colour alone.
-- **Bottom tab bar, 4 tabs, icon + word:** Abhi (now), Haq (money), Gawah (witness), Kagaz (papers).
 - **Big and calm:** base font 18px, headings 24-28px, tap targets at least 56px on phones (44px on the laptop workspace), high contrast, lots of space, no tiny grey text for anything important. Works perfectly at 360px wide and at 1440px.
 - **Speak-for-me mode:** full-screen, black text on white, 32px+, one big "Sunaiye" (play) button, and the same text in English below for the desk person.
 - **Confirmation by voice or two buttons:** "Haan" (green) and "Nahi" (grey), 56px tall, side by side.
@@ -162,11 +159,11 @@ The user is scared and not tech-savvy. Every screen must pass this test: a 55-ye
 - **Calm tone in copy:** short sentences, no jargon, no blame, no fear words. One emotional line only at the start: "Aap akele nahi hain. Ek ek karke samjhte hain."
 - **Visual style:** a plain public-service look: clean, calm, trustworthy. Light grey-white background, one deep navy primary, status colours as above. No national emblem, tricolour, ministry names or government branding; the header says "Independent information service · Not a government website". Rounded cards, soft shadows. Use a Devanagari-friendly font (Noto Sans Devanagari) alongside Inter. No stock photos, no illustrations of accidents.
 
-## 10. Demo case (used for keyless mode and the video)
+## 10. Example case (the "Try an example story" button and the video)
 
 Bengaluru. Ramesh Kumar, 34, delivery rider, owns and rides his own insured two-wheeler, has a valid licence. Hit from behind by a white truck at about 9:40 PM on Hosur Road; the truck did not stop. Admitted to a hospital at about 12:30 AM (under 3 hours later). Fractured leg (grievous hurt), not life-threatening. Wife Sunita speaks Hinglish. A tea-stall owner saw a white truck whose number started with "KA 05". No FIR yet. Has an SBI account; Sunita is not sure about the Rs 20 debit.
 
-Expected outcome: PM-RAHAT Pakka (clock: police confirmation within 24h); hit-and-run Rs 50,000 Ho sakta hai (vehicle partially identified, becomes Pakka if not traced); s.164 and s.166 Ho sakta hai (if vehicle traced through the partial plate); CPA Rs 15 lakh and PMSBY Ho sakta hai (only if permanent disability); interim relief Ho sakta hai (verify). Urgent actions: get FIR filed today mentioning the partial number and the witness; ask hospital to register under PM-RAHAT; record the tea-stall witness now.
+Expected outcome: PM-RAHAT Pakka (clock: police confirmation within 24h); hit-and-run Rs 50,000 Ho sakta hai (vehicle partially identified, becomes Pakka if not traced); s.164 and s.166 Ho sakta hai (if vehicle traced through the partial plate); CPA Rs 15 lakh and PMSBY Ho sakta hai (only if permanent disability); interim relief Ho sakta hai (verify). Urgent actions: get FIR filed today mentioning the partial number; ask hospital to register under PM-RAHAT; note the tea-stall witness's name and phone number.
 
 ## 11. Hackathon constraints (Scaler x Wispr Flow, Round 2)
 
@@ -179,7 +176,7 @@ Expected outcome: PM-RAHAT Pakka (clock: police confirmation within 24h); hit-an
 
 ## 12. Definition of done (v1)
 
-- Fresh clone + `docker-compose up` -> open http://localhost:3000 -> "Demo case dekhein" plays the whole Ramesh story end to end with entitlements, clocks, scripts, witness, and claim pack, with zero keys.
+- Fresh clone + `docker-compose up` (no `.env`) -> open http://localhost:3000 -> "Try an example story" shows the Ramesh case's urgent step, entitlements, clocks and "Say this" script, with zero keys. A judge's own typed story gets real facts from the word matcher.
 - With keys set, a real spoken story in Hindi/Hinglish produces correct facts and entitlements.
 - `npm run check` passes (typecheck + lint). No test suite.
 - No console errors, Lighthouse accessibility 90+ on the case screen.

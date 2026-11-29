@@ -16,7 +16,7 @@ export async function POST(request: Request): Promise<Response> {
     return reply(TurnResponse, {
       ...result,
       transcript: null,
-      mode: providerStatus(deps.config, { demo: result.state.isDemo }),
+      mode: providerStatus(deps.config),
       tts: ttsView(result.tts, result.reply.speech),
     });
   });

@@ -20,7 +20,7 @@ export async function POST(request: Request): Promise<Response> {
   return handle(async () => {
     const input = await readJson(request, TtsRequest);
     const deps = serverDeps();
-    const tts = selectProviders(deps.config, { demo: false, fixtures: deps.fixtures }).tts;
+    const tts = selectProviders(deps.config).tts;
     const result = await tts.speak(input.text, input.language);
     if (result.kind === "audio") return audioResponse(result.bytes, result.mimeType);
     return reply(TtsView, { mode: "browser", locale: result.locale, text: input.text });

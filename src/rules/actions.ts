@@ -62,7 +62,9 @@ export function computeActions(
   const policeDone = police.state === "firm" && police.value;
 
   const reach = clock("pm_rahat_reach_hospital");
-  if (reach && reach.severity !== "expired") {
+  // After a death, "get them admitted" is the wrong thing to say.
+  const died = anyValue(readFact(state, "injurySeverity")) === "death";
+  if (reach && reach.severity !== "expired" && !died) {
     actions.push({
       id: "reach_hospital",
       priority: PRIORITY.reach_hospital + boost(reach),
@@ -124,8 +126,8 @@ export function computeActions(
       id: "record_witness",
       priority: PRIORITY.record_witness,
       text: lt(
-        "किसी ने एक्सीडेंट देखा हो, तो अभी उनकी बात रिकॉर्ड कर लीजिए।",
-        "If anyone saw the accident, record what they say now.",
+        "किसी ने एक्सीडेंट देखा हो, तो अभी उनका नाम और फ़ोन नंबर लिख लीजिए।",
+        "If anyone saw the accident, write down their name and phone number now.",
       ),
       clockId: null,
       scriptId: null,

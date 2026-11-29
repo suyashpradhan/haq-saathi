@@ -3,6 +3,7 @@ import type { FactPatch } from "@/domain/events";
 import type { FactKey } from "@/domain/facts";
 import type { Language } from "@/domain/language";
 import type { LLM, LlmError } from "@/providers/llm";
+import { matchStory } from "./matcher";
 import { buildExtractorUser, EXTRACTOR_SYSTEM } from "./prompts";
 import { ExtractorOutput, toFactPatches, type DistressLevel, type DroppedFact } from "./schema";
 
@@ -99,22 +100,26 @@ export function istIso(date: Date): string {
 }
 
 export async function extractFacts(llm: LLM, input: ExtractionInput): Promise<Extraction> {
-  const result = await llm.json(
-    {
-      task: "extract",
-      system: EXTRACTOR_SYSTEM,
-      user: buildExtractorUser({
-        nowIso: istIso(input.now),
-        pendingFactKey: input.state.pendingQuestion?.factKey ?? null,
-        caseStateJson: caseStateForPrompt(input.state),
-        turnId: input.turnId,
-        redactedTranscript: input.utterance,
-      }),
-      maxTokens: 2_000,
-      ...(input.fixtureKey ? { fixtureKey: input.fixtureKey } : {}),
-    },
-    ExtractorOutput,
-  );
+  // No model key: plain word rules understand the common phrases.
+  const result =
+    llm.name === "fixture"
+      ? { ok: true as const, value: matchStory(input.utterance, input.state, input.now) }
+      : await llm.json(
+          {
+            task: "extract",
+            system: EXTRACTOR_SYSTEM,
+            user: buildExtractorUser({
+              nowIso: istIso(input.now),
+              pendingFactKey: input.state.pendingQuestion?.factKey ?? null,
+              caseStateJson: caseStateForPrompt(input.state),
+              turnId: input.turnId,
+              redactedTranscript: input.utterance,
+            }),
+            maxTokens: 2_000,
+            ...(input.fixtureKey ? { fixtureKey: input.fixtureKey } : {}),
+          },
+          ExtractorOutput,
+        );
   if (!result.ok) return { ok: false, error: result.error };
 
   const { patches: raw, dropped } = toFactPatches(result.value, input.utterance);

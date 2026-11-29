@@ -54,7 +54,7 @@ export function readProviderConfig(
   if (requested && !["anthropic", "openai", "sarvam", "fixture"].includes(requested)) {
     notes.push(`LLM_PROVIDER=${requested} is not known; choosing from the keys that are set.`);
   } else if (requested && requested !== llm) {
-    notes.push(`LLM_PROVIDER=${requested} but its key is not set; using demo answers.`);
+    notes.push(`LLM_PROVIDER=${requested} but its key is not set; using the keyless word matcher.`);
   }
   if (!sarvamKey) notes.push("SARVAM_API_KEY is not set; using the browser's voice.");
 
@@ -84,17 +84,11 @@ export type ProviderStatus = {
   notes: string[];
 };
 
-export function providerStatus(
-  config: ProviderConfig,
-  opts: { demo?: boolean } = {},
-): ProviderStatus {
-  // A demo case replays bundled answers; only its voice can be live.
-  const llm = opts.demo ? "fixture" : config.llm;
-  const stt = opts.demo ? "fixture" : config.stt;
+export function providerStatus(config: ProviderConfig): ProviderStatus {
   return {
-    voice: config.tts === "sarvam" || stt === "sarvam" ? "live" : "demo",
-    llm,
-    stt,
+    voice: config.tts === "sarvam" || config.stt === "sarvam" ? "live" : "demo",
+    llm: config.llm,
+    stt: config.stt,
     tts: config.tts,
     notes: config.notes,
   };

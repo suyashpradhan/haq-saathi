@@ -33,7 +33,7 @@ export async function POST(request: Request): Promise<Response> {
     const audio = await readAudio(form.get("audio"));
     const deps = serverDeps();
 
-    let stt = selectProviders(deps.config, { demo: false, fixtures: deps.fixtures }).stt;
+    let stt = selectProviders(deps.config).stt;
     let fixtureKey: string | undefined;
     if (fields.caseId) {
       const state = reduceCase(fields.caseId, deps.store.load(fields.caseId));

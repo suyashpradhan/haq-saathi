@@ -12,7 +12,7 @@ export const landing = {
     "Just speak, in Hindi, English or Kannada. In a few minutes you will know what to do now, what money the law gives, and what to say.",
   ),
   start: lt("शुरू करें, बस बोलिए", "Start, just speak"),
-  demo: lt("डेमो देखें", "Watch a demo"),
+  example: lt("एक उदाहरण आज़माएँ", "Try an example story"),
   starting: lt("खुल रहा है…", "Opening…"),
   startFailed: lt(
     "नहीं खुला। इंटरनेट देखकर फिर कोशिश करें।",

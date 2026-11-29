@@ -1,70 +1,54 @@
 # Haq Saathi (हक़ साथी)
 
-**Accident ke baad, aapka haq.** A voice-first guide for the first 72 hours after a road accident in India, so a family does not lose the money and protection the law already gives them.
+**Accident ke baad, aapka haq.** A voice-first guide for the first hours after a road accident in India, so a family does not lose the money and protection the law already gives them.
 
-A relative speaks in Hindi, Hinglish, Kannada or English, alone on a phone or with a helper (hospital help-desk, legal aid volunteer, NGO caseworker) on a laptop. Haq Saathi listens, works out which of seven legal entitlements apply (free treatment, hit-and-run compensation, tribunal claims, insurance covers), shows the deadlines that are already running, and tells them exactly what to say at the hospital desk and the police station.
+After a road accident, a family may be owed money under up to seven different rules, each paid by a different office. Almost nobody tells them, and the deadlines start within hours. Haq Saathi listens to what happened, in Hindi, Hinglish or English, and answers three things:
+
+1. **What to do right now**, with a live countdown (for example: file the FIR today, or get the police to confirm free treatment in time).
+2. **What the family may be owed**: each entitlement with its amount and status (Confirmed, Possible, Not for this case).
+3. **What to say** at the police station or hospital desk, full screen in big text, with a play button.
 
 > Information, not legal advice. Free legal aid: **15100**. Haq Saathi is an independent tool, not a government website.
 
 ## Run it
 
-You need Docker. No API keys are needed.
+You need Docker. No API keys and no `.env` file are needed.
 
 ```bash
 docker-compose up --build
 ```
 
-Then open http://localhost:3000. Click **Start, just speak** to try your own story, or **Watch a demo** to see the Ramesh case play.
+Open http://localhost:3000.
 
-<img src="docs/screenshots/landing.png" alt="Landing page: the law already owes the family money and care; most families never claim it. Start a case or watch the demo case">
+- **Try an example story** sends a real example (Ramesh, hit by a truck that did not stop) through the whole flow in one click.
+- **Start, just speak** lets you tell your own story: type it, dictate it with Wispr Flow, or use the microphone.
 
-<img src="docs/screenshots/workspace.png" alt="Case workspace on a laptop: the conversation on the left, what the family is owed in the middle with the most urgent action on top, and every fact with the exact words it came from on the right">
+<img src="docs/screenshots/landing.png" alt="Landing page: Road accident? See what the family is owed. One button to start, one to try the example">
 
-## Speak with Wispr Flow
-
-On a laptop, the main way to speak is the **Wispr Flow box** at the bottom of the conversation. It is focused when a case opens.
-
-1. Hold your Wispr Flow shortcut and speak, in any language or a mix.
-2. Flow types the words into the box. When they arrive in one go and stay still for 2 seconds, they send themselves. A bar shows **Sending in a moment…** with a **Wait, let me edit** button.
-3. Words typed by hand wait for Enter, so a helper can type and correct at their own pace.
-
-The turn is logged as "via Wispr Flow" in the conversation and the audit trail. Without Flow, the same box takes typing (and phone dictation), and the **Use the microphone** button records speech in the browser. Witness recording always uses the microphone, because its audio is fingerprinted.
-
-<img src="docs/screenshots/flow.png" alt="The Wispr Flow box with dictated words about to send themselves">
-
-## On a phone
-
-Below 1024 px the case screen is voice-first: one big mic, four tabs (Now, Money, Witness, Papers) and big Haan / Nahi buttons.
+<img src="docs/screenshots/case.png" alt="The case on a laptop: the most urgent step with a Say this button, the latest reply and next question, and what the family may be owed">
 
 <p>
-  <img src="docs/screenshots/now.png" width="200" alt="Now tab: the urgent action with a countdown, the conversation and the next question">
-  <img src="docs/screenshots/haq.png" width="200" alt="Money tab: entitlements with status, amount and paying office">
-  <img src="docs/screenshots/speak.png" width="200" alt="Speak-for-me: the exact words to say at the police station, in huge text">
-</p>
-<p>
-  <img src="docs/screenshots/gawah.png" width="200" alt="Witness tab: the tea-stall owner's account with vehicle details and a SHA-256 fingerprint">
-  <img src="docs/screenshots/papers.png" width="200" alt="Claim papers: pre-filled hit-and-run Form I">
-  <img src="docs/screenshots/help.png" width="200" alt="Help sheet: 112, free legal aid 15100, Tele-MANAS 14416">
+  <img src="docs/screenshots/phone.png" width="240" alt="The same case on a phone: the urgent step on top, the talk, and the microphone at the bottom">
+  <img src="docs/screenshots/speak.png" width="240" alt="Say this: the exact words for the police station, in big text, with a play button">
 </p>
 
-### The demo
+## One flow
 
-The demo plays the Ramesh Kumar case (Bengaluru, hit-and-run by a white truck, wife Sunita speaking Hinglish) on its own:
+1. **Tell.** The family says what happened, in any mix of languages. Each turn the app asks the one question that changes the most money or the most urgent deadline, with big Yes / No buttons.
+2. **See what is owed.** A deterministic rules engine turns the facts into entitlements, amounts and deadlines. The AI never decides money, eligibility or deadlines.
+3. **Say it.** The most urgent step has a **Say this** button with the exact lines for the desk, built from the case.
 
-1. Six turns of Sunita's story: each transcript types in, the reply is spoken, the cards and clocks update, and the facts fill in with their quotes.
-2. The tea-stall witness is recorded, translated and hashed.
-3. Two spoken diary notes become dated timeline entries.
-4. The claim pack is made and a spoken summary is read back.
+The red **Help** button is always one click away: 112, free legal aid 15100, Tele-MANAS 14416.
 
-The bar at the bottom shows the step, an **Auto play** switch and a **Next** button, so you can pace it for a walkthrough. "Watch again" starts a fresh copy.
+## With and without keys
 
-The red **Help** button in the header is always one click away: 112, free legal aid 15100 and Tele-MANAS 14416.
+| Mode | Understanding what was said | Voice |
+|---|---|---|
+| No keys (default) | A built-in word matcher for common phrases ("truck bhaag gaya", "taang toot gayi", "raat 9:40 baje", "KA 05"). Rough, but it never guesses | Recorded Sarvam clips for the example, otherwise the browser's voice |
+| `SARVAM_API_KEY` | Sarvam's own model (`sarvam-105b`) for free speech in Indian languages | Sarvam speech-to-text and a natural Indian voice |
+| `ANTHROPIC_API_KEY` or `OPENAI_API_KEY` | Claude or OpenAI for understanding and replies | Browser voice unless Sarvam is also set |
 
-With no keys set, the app runs in keyless demo mode: a fixture LLM, and the demo speaks with pre-recorded Sarvam clips from `public/voice/` (other lines use the most natural voice the browser has). Case data is stored in SQLite at `/data/haq.db` inside a named Docker volume (`haq-data`), so it survives restarts.
-
-## Optional keys
-
-Copy the example file and fill in only what you have:
+To add keys:
 
 ```bash
 cp .env.example .env
@@ -72,16 +56,13 @@ cp .env.example .env
 
 | Variable | What it turns on |
 |---|---|
-| `LLM_PROVIDER` | `anthropic`, `openai`, `sarvam` or `fixture`. With none chosen, the first key set wins (Anthropic, OpenAI, Sarvam); `fixture` when there is none |
-| `ANTHROPIC_API_KEY` | Live fact extraction and replies with Claude |
-| `OPENAI_API_KEY` | Live fact extraction and replies with OpenAI |
-| `ANTHROPIC_MODEL`, `OPENAI_MODEL`, `SARVAM_MODEL` | Optional model overrides (defaults: `claude-opus-5-5`, `gpt-5-mini`, `sarvam-105b`) |
-| `SARVAM_API_KEY` | Sarvam AI speech-to-text, a natural Indian voice (Bulbul v3) and, with no other LLM key, Sarvam's own model to understand the family and reply. Hinglish is transliterated to Devanagari before it is spoken, so it sounds human |
-| `VOICE_RECORD` | `1` saves every Sarvam clip to `public/voice/`, so the keyless demo plays the same human voice |
+| `LLM_PROVIDER` | `anthropic`, `openai`, `sarvam` or `fixture` (keyless). With none chosen, the first key set wins (Anthropic, OpenAI, Sarvam) |
+| `SARVAM_API_KEY` | Sarvam speech-to-text, voice and, with no other model key, Sarvam's model |
+| `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` | Claude or OpenAI for understanding and replies |
+| `ANTHROPIC_MODEL`, `OPENAI_MODEL`, `SARVAM_MODEL` | Model overrides (defaults: `claude-opus-5-5`, `gpt-5-mini`, `sarvam-105b`) |
+| `VOICE_RECORD` | `1` saves every Sarvam clip to `public/voice/`, so keyless mode plays the same human voice |
 
-`docker-compose` reads `.env` automatically. A missing key never crashes the app; it falls back and shows a small "Demo voice" chip. If a live provider fails during a session, the backup path runs and the header shows "Backup on".
-
-Live turns aim for under 4 seconds: the transcript streams to the screen as soon as speech-to-text returns, and the reply LLM gets only the time left in that budget before a templated reply is used. Each live turn logs its stage timings.
+A missing key never crashes the app: it falls back and the header shows a small "Demo voice" chip. Case data is stored in SQLite at `/data/haq.db` in a Docker volume.
 
 ## Develop locally
 
@@ -99,15 +80,19 @@ npm run dev
 npm run check
 ```
 
-`npm run check` runs the typecheck, lint and tests. `npm run format` applies Prettier.
+`npm run check` runs the typecheck and lint. This is a prototype, so there is no test suite: verify by running the app.
 
 ## How it works
 
-- `/` is a landing page; `/case/:id` is a 3-column workspace on a laptop and a tabbed, voice-first screen on a phone. English by default, Hindi with one click.
-- The LLM only extracts facts from speech and phrases replies. **Money, eligibility and deadlines come only from the deterministic rules engine** in `src/rules`.
-- Every fact keeps the exact words it came from and a confidence score. Low-confidence facts that change money are confirmed by voice (Haan / Nahi).
-- Every turn is an event in an append-only log; the case state is derived from it.
-- The demo case runs on its own story clock (02:40 IST, about three hours after the accident), so the countdowns read the same whenever it is opened.
+- **The AI only extracts facts and phrases replies.** Money, eligibility and deadlines come only from the rules engine in `src/rules`, where every amount and deadline has its source.
+- **Every fact keeps the exact words it came from** and a confidence score. Low-confidence facts that change money are confirmed with Yes / No first.
+- **Every turn is an event** in an append-only log; the case is derived from it.
+- Aadhaar, bank account and card numbers are masked before anything reaches a model.
+
+```
+words (typed, Wispr Flow, or mic) -> facts (AI or word matcher) -> event log
+ -> rules engine -> entitlements, clocks, urgent step -> one next question -> reply + voice
+```
 
 ## API
 
@@ -115,23 +100,19 @@ All inputs and outputs are validated with Zod.
 
 | Route | What it does |
 |---|---|
-| `POST /api/cases` | Start a case (`{"demo": true}` for the Ramesh demo). Returns the greeting and its voice |
+| `POST /api/cases` | Start a case. Returns the greeting and its voice |
 | `GET /api/cases/:id` | Case state, entitlements, clocks and the next question |
-| `POST /api/turn` | One turn: text (JSON) or audio (multipart) → facts, rules, next question, reply, voice. Send `Accept: application/x-ndjson` to get progress lines (`heard`, `understood`) before the result |
-| `POST /api/confirm` | A Haan / Nahi tap on a fact |
+| `POST /api/turn` | One turn: text (JSON) or audio (multipart) → facts, rules, next question, reply, voice. Send `Accept: application/x-ndjson` for progress lines first |
+| `POST /api/confirm` | A Yes / No tap on a fact |
 | `POST /api/transcribe` | Audio → transcript only |
-| `POST /api/witness` | Witness audio → transcript, English translation, vehicle details, SHA-256 of the audio |
-| `POST /api/diary` | A spoken diary note → dated timeline entry and fact changes |
-| `POST /api/documents` | Claim pack: Form I, PMSBY checklist, owner-driver cover letter, legal aid summary |
-| `POST /api/summary` | The case read back in the family's language |
 | `POST /api/tts`, `GET /api/tts?id=` | Text → voice (audio, or a marker to use the browser's voice) |
-| `GET /api/status` | Which providers are active, for the "Demo voice" / "Live voice" chip |
+| `GET /api/status` | Which providers are active |
 | `GET /api/health` | Liveness check for Docker |
 
 ## Docs
 
-- [CLAUDE.md](CLAUDE.md): product, users, entitlement rules, engineering rules, UI principles, demo case
-- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): system design and key decisions
-- [docs/PROMPTS.md](docs/PROMPTS.md): every runtime LLM prompt and its output schema
+- [CLAUDE.md](CLAUDE.md): product, users, entitlement rules, engineering rules
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): system design
+- [docs/PROMPTS.md](docs/PROMPTS.md): every runtime AI prompt and its output schema
 
 Built for the Scaler x Wispr Flow hackathon, Round 2.

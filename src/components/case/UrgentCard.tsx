@@ -17,7 +17,6 @@ type UrgentCardProps = {
   lang: UiLanguage;
   m: Messages;
   onSpeakForMe: () => void;
-  onRecordWitness: () => void;
 };
 
 /** "Abhi sabse zaroori": always on top, one countdown, one button. */
@@ -29,7 +28,6 @@ export function UrgentCard({
   lang,
   m,
   onSpeakForMe,
-  onRecordWitness,
 }: UrgentCardProps) {
   const msLeft = clock ? Date.parse(clock.deadline) - nowMs : null;
   const left = msLeft === null ? null : timeLeftText(msLeft, lang as Language);
@@ -39,11 +37,7 @@ export function UrgentCard({
     ? `${clock.label[lang]}: ${left ? t(lang, "timeLeft", { time: left }) : m.clockExpired}`
     : null;
 
-  const cta = action.scriptId
-    ? { label: m.speakForMe, onClick: onSpeakForMe }
-    : action.id === "record_witness"
-      ? { label: m.recordWitnessCta, onClick: onRecordWitness }
-      : null;
+  const cta = action.scriptId ? { label: m.speakForMe, onClick: onSpeakForMe } : null;
   const ctaTone = critical ? "text-urgent-strong" : "text-urgent";
 
   if (variant === "bar") {

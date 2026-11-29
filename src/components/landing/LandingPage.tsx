@@ -20,8 +20,8 @@ export function LandingPage() {
 
   return (
     <div className="flex min-h-dvh flex-col">
-      <header className="mx-auto flex w-full max-w-5xl items-center gap-3 px-5 py-4">
-        <Wordmark />
+      <header className="mx-auto flex w-full max-w-5xl items-center gap-2 px-4 py-4 sm:gap-3 sm:px-5">
+        <Wordmark size="sm" />
         <span className="flex-1" />
         <MadadButton lang={lang} m={m} />
         <LanguageToggle value={lang} onChange={setLang} label={m.languageLabel} compact spelled />
@@ -39,21 +39,21 @@ export function LandingPage() {
 
         <button
           type="button"
-          onClick={() => void start.open(false)}
+          onClick={() => void start.open("listen")}
           disabled={start.busy !== null}
           className="press bg-primary shadow-mic mt-10 inline-flex min-h-18 items-center gap-3 rounded-full px-10 text-xl font-bold text-white disabled:opacity-70"
         >
           <MicIcon className="size-7" />
-          {start.busy === "case" ? landing.starting[lang] : landing.start[lang]}
+          {start.busy === "listen" ? landing.starting[lang] : landing.start[lang]}
         </button>
         <button
           type="button"
-          onClick={() => void start.open(true)}
+          onClick={() => void start.open("example")}
           disabled={start.busy !== null}
           className="press text-primary mt-4 inline-flex min-h-12 items-center gap-2 rounded-full px-4 text-lg font-semibold underline underline-offset-4"
         >
           <PlayIcon className="size-5" />
-          {start.busy === "demo" ? landing.starting[lang] : landing.demo[lang]}
+          {start.busy === "example" ? landing.starting[lang] : landing.example[lang]}
         </button>
         <p role="status" aria-live="polite" className="text-urgent mt-2 font-semibold empty:hidden">
           {start.failed ? landing.startFailed[lang] : ""}

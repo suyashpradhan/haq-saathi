@@ -18,7 +18,7 @@ export async function GET(
     const view = viewCase(deps, id);
     return reply(CaseResponse, {
       ...view,
-      mode: providerStatus(deps.config, { demo: view.state.isDemo }),
+      mode: providerStatus(deps.config),
     });
   });
 }

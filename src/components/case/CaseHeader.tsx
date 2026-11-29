@@ -47,9 +47,7 @@ export function CaseHeader({
           </h1>
           {wide && view ? (
             <p className="border-line text-ink-soft border-l pl-4 text-lg">
-              <span className="text-ink font-semibold">
-                {view.state.isDemo ? m.caseDemoTitle : m.caseLiveTitle}
-              </span>
+              <span className="text-ink font-semibold">{m.caseLiveTitle}</span>
               {typeof victim === "string" ? (
                 <span> · {t(lang, "caseVictim", { name: victim })}</span>
               ) : null}
@@ -57,11 +55,6 @@ export function CaseHeader({
           ) : null}
           {view ? (
             <p className={`flex flex-wrap items-center gap-1.5 text-sm ${wide ? "" : "mt-0.5"}`}>
-              {view.state.isDemo && !wide ? (
-                <span className="bg-maybe-soft text-maybe rounded-full px-2 py-0.5 font-semibold">
-                  {m.demoBadge}
-                </span>
-              ) : null}
               {fellBack ? (
                 <span
                   title={m.voiceFallbackNote}
@@ -70,8 +63,7 @@ export function CaseHeader({
                   {m.voiceFallback}
                   <span className="sr-only">: {m.voiceFallbackNote}</span>
                 </span>
-              ) : view.state.isDemo && !live ? null : (
-                // A demo without a speech service is already said by the demo badge.
+              ) : (
                 <span
                   title={view.mode.notes.join(" ")}
                   className={`rounded-full px-2 py-0.5 font-semibold ${live ? "bg-pakka-soft text-pakka" : "bg-nahi-soft text-nahi"}`}

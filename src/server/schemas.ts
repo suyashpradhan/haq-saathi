@@ -3,7 +3,6 @@ import { CaseStateSchema } from "@/domain/caseState";
 import { INPUT_MODES } from "@/domain/events";
 import { FactKey, FactSource, FactStatus } from "@/domain/facts";
 import { Language } from "@/domain/language";
-import { ClaimDocument } from "@/documents/types";
 import { Evaluation } from "@/rules/types";
 
 /** Every API input and output crosses a Zod schema (CLAUDE.md section 6). */
@@ -11,7 +10,6 @@ import { Evaluation } from "@/rules/types";
 const CaseId = z.string().min(1).max(100);
 
 export const CreateCaseRequest = z.object({
-  demo: z.boolean().default(false),
   preferredLanguage: Language.optional(),
 });
 
@@ -147,42 +145,5 @@ export const TranscribeResponse = z.discriminatedUnion("ok", [
     message: z.string(),
   }),
 ]);
-
-export const EvidenceFields = z.object({
-  caseId: CaseId,
-  text: z.string().trim().max(5000).optional(),
-  language: Language.optional(),
-});
-
-export const WitnessFields = EvidenceFields.extend({
-  durationSec: z.coerce.number().nonnegative().max(3600).default(0),
-});
-
-export const EvidenceResponse = CaseResponse.extend({
-  recordId: z.string(),
-  factsChanged: z.array(FactChange),
-});
-
-export const SummaryRequest = z.object({ caseId: CaseId, language: Language.optional() });
-
-const SummaryView = z.object({
-  spoken: z.string().min(1),
-  printable: z.string().min(1),
-  language: Language,
-  source: z.enum(["llm", "template"]),
-});
-
-export const SummaryResponse = z.object({ summary: SummaryView, tts: TtsView });
-
-export const DocumentsRequest = SummaryRequest.extend({
-  uiLanguage: z.enum(["hi", "en"]).default("hi"),
-});
-
-export const DocumentsResponse = CaseResponse.extend({
-  documents: z.array(ClaimDocument),
-  summary: SummaryView,
-  tts: TtsView,
-  shareText: z.string(),
-});
 
 export const ErrorResponse = z.object({ error: z.string(), message: z.string() });

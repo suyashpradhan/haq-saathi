@@ -1,5 +1,4 @@
-/** Speech-to-text providers: Sarvam, browser Web Speech marker, fixture. */
+/** Speech-to-text providers: Sarvam, browser Web Speech marker . */
 export * from "./types";
 export { BrowserSTT } from "./browser";
-export { FixtureSTT, type FixtureTranscript } from "./fixture";
 export { SarvamSTT } from "./sarvam";

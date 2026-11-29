@@ -59,7 +59,7 @@ async function turn(
     status: 200,
     body: TurnResponse.parse({
       ...result,
-      mode: providerStatus(deps.config, { demo: result.state.isDemo }),
+      mode: providerStatus(deps.config),
       tts: ttsView(result.tts, result.reply.speech),
     }),
   };

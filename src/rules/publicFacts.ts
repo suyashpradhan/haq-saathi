@@ -42,7 +42,10 @@ export const PROBLEM_FACTS: PublicFact[] = [
   {
     id: "deaths",
     figure: lt("1.72 लाख", "1.72 lakh"),
-    label: lt("2023 में सड़क हादसों में मौतें, और 4.62 लाख घायल", "road deaths in 2023, and 4.62 lakh injured"),
+    label: lt(
+      "2023 में सड़क हादसों में मौतें, और 4.62 लाख घायल",
+      "road deaths in 2023, and 4.62 lakh injured",
+    ),
     source: "MoRTH, Road Accidents in India 2023",
   },
 ];
