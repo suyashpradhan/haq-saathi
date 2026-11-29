@@ -60,7 +60,12 @@ export class SarvamTTS implements TextToSpeech {
         out.push(piece);
       }
     }
-    return out.join(" ").replace(/\s+/g, " ").trim();
+    // Spoken-form numbers come back as English "रुपीज़"; families say "रुपये".
+    return out
+      .join(" ")
+      .replace(/रुपीज़|रुपीज/g, "रुपये")
+      .replace(/\s+/g, " ")
+      .trim();
   }
 
   private async convert(text: string, locale: string, codec: "mp3" | "wav") {
