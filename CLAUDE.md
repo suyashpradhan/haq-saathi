@@ -82,6 +82,7 @@ Status rules:
 - Finale build (not in the code now): Sarvam speech-to-text/text-to-speech and an LLM behind provider interfaces, SQLite event store.
 - No automated tests: this is a demo prototype (user decision, 29 Nov 2026). Verify by running the app. `npm run check` = typecheck + lint.
 - Single Docker service, multi-stage build, Node 22 LTS, port 3000.
+- Live at https://haq-saathi-app.vercel.app (Vercel project `haq-saathi`, connected to GitHub: every push to `main` redeploys). `vercel.json` sets the Next.js preset; `.vercelignore` keeps `.env` out.
 
 ## 7. Folder structure
 
