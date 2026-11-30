@@ -22,7 +22,7 @@ Before recording: open https://haq-saathi-app.vercel.app (or run `docker-compose
 | App, first screen | "So we built Haq Saathi. It means 'a companion for what you are owed'. There is one box. You write what happened, in your own words, in Hindi, English or a mix." |
 | Click into the box, dictate one or two sentences with Wispr Flow, then clear it | "You can also just speak into it with Wispr Flow." |
 | Click **Use an example story** | "Let me use Sunita's story." |
-| Result: the red **Most urgent now** card | "First, it tells her the one thing to do right now: file the FIR today, and make sure it mentions the partial number." |
+| Result: the red **Most urgent now** card | "First, it tells her the one thing to do right now." Then read the card aloud. Recording between 9 PM and midnight, it says to ask the police to confirm the free treatment, with a countdown; at other times it says to file the FIR with the partial number. Both are correct for the story. |
 | Click **Say this** | "She may not know what to say at the police station. So it gives her the exact words, in big text, to show the person at the desk." |
 | Click **Play aloud** for a few seconds, then close | "Or the phone can read it out for her." |
 | Scroll to **What the family may be owed** | "Below that is everything the family may be owed. Free treatment up to one and a half lakh rupees is confirmed. Hit-and-run compensation, the bank insurance and the others are marked possible, because they depend on things we don't know yet, like whether the truck is found." |

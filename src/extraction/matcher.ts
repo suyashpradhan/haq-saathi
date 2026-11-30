@@ -111,7 +111,7 @@ const RULES: Rule[] = [
     key: "firFiled",
     value: false,
     pattern:
-      /\bFIR (abhi |abhi tak |tak )?(nahi|nahin|not|isn't|hasn't|नहीं)|(abhi tak|abhi) (koi )?FIR nahi|no FIR|(एफआईआर|FIR) (अभी )?(तक )?नहीं/,
+      /\bFIR (abhi |abhi tak |tak )?(nahi|nahin|not|isn't|hasn't|नहीं)|\bFIR (has|is|was|had) not|(not|n't|never)( yet)?( been)? (file|filed|register|registered|lodge|lodged|do|done)( yet)?( an| the| any| a)? FIR|(abhi tak|abhi) (koi )?FIR nahi|[Nn]o FIR|(एफआईआर|FIR) (अभी )?(तक )?नहीं/,
   },
   {
     key: "firFiled",
