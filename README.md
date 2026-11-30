@@ -2,6 +2,8 @@
 
 **After a road accident in India, the law already owes the family money. Haq Saathi shows them what, and what to do first.**
 
+**Try it live: [haq-saathi-app.vercel.app](https://haq-saathi-app.vercel.app)** · [Pitch deck (PDF)](docs/pitch-deck.pdf) · [Video script](docs/video-script.md)
+
 <img src="docs/screenshots/landing.png" alt="Haq Saathi: Road accident? See what the family is owed. A box to write what happened and one button.">
 
 ## The problem
@@ -22,7 +24,9 @@
 
 ## Try it
 
-You only need Docker.
+Open **https://haq-saathi-app.vercel.app** and press **Use an example story**, or write your own.
+
+Or run it yourself. You only need Docker.
 
 ```bash
 docker-compose up --build

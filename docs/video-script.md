@@ -2,7 +2,7 @@
 
 Plain English, spoken slowly. The left column says what is on screen. The right column is what you say. Times are rough guides. The YouTube limit is 3 minutes.
 
-Before recording: run `docker-compose up --build`, open http://localhost:3000 in a clean browser window at full screen, and keep `docs/pitch-deck.pdf` open in another window.
+Before recording: open https://haq-saathi-app.vercel.app (or run `docker-compose up --build` and open http://localhost:3000) in a clean browser window at full screen, and keep `docs/pitch-deck.pdf` open in another window.
 
 ---
 
