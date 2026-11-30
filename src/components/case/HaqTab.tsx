@@ -3,7 +3,6 @@
 import type { CaseState } from "@/domain/caseState";
 import type { Messages, UiLanguage } from "@/i18n";
 import { t } from "@/i18n";
-import { guide } from "@/i18n/guide";
 import { formatInr } from "@/rules/money";
 import type { EntitlementStatus, Evaluation, ScriptId } from "@/rules/types";
 import { activeScriptIds, SCRIPT_ENTITLEMENT } from "@/scripts";
@@ -49,7 +48,7 @@ export function HaqTab({
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
         <h2 id="haq-total" className="text-base font-semibold">
-          {guide.owedTitle[lang]}
+          {m.owedTitle}
         </h2>
         <p className="text-sm">
           <span className="text-ink-soft">{m.haqTotalLabel} </span>

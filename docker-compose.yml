@@ -1,4 +1,4 @@
-# One project name for every checkout, so a clone never makes a second set of images and volumes.
+# docker-compose up --build, then open http://localhost:3000. No keys or .env needed.
 name: haq-saathi
 
 services:
@@ -7,16 +7,4 @@ services:
     image: haq-saathi:latest
     ports:
       - "3000:3000"
-    environment:
-      # All optional. With none set the app runs keyless (word matcher, browser voice).
-      LLM_PROVIDER: ${LLM_PROVIDER:-}
-      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
-      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
-      SARVAM_API_KEY: ${SARVAM_API_KEY:-}
-      SARVAM_MODEL: ${SARVAM_MODEL:-}
-    volumes:
-      - haq-data:/data
     restart: unless-stopped
-
-volumes:
-  haq-data:

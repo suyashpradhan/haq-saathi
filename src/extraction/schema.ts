@@ -102,33 +102,3 @@ export function toFactPatches(
   }
   return { patches: [...patches.values()], dropped };
 }
-
-const Nullable = z
-  .string()
-  .trim()
-  .max(300)
-  .nullish()
-  .transform((v) => (v ? v : null));
-
-/** What the WITNESS prompt returns (docs/PROMPTS.md section 3). */
-export const WitnessOutput = z.object({
-  transcriptClean: z.string().max(10000),
-  translationEn: z.string().min(1).max(10000),
-  vehicle: z.object({
-    type: Nullable,
-    colour: Nullable,
-    make: Nullable,
-    numberPartial: Nullable,
-    direction: Nullable,
-    speedImpression: Nullable,
-  }),
-  event: z
-    .string()
-    .trim()
-    .max(2000)
-    .nullish()
-    .transform((v) => (v ? v : null)),
-  witnessDetails: z.object({ nameIfGiven: Nullable, phoneIfGiven: Nullable, role: Nullable }),
-  quotes: z.record(z.string(), z.string().nullable()).default({}),
-});
-export type WitnessOutput = z.infer<typeof WitnessOutput>;

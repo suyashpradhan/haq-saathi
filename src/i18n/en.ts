@@ -1,42 +1,18 @@
 import type { Messages } from "./types";
 
 export const en = {
-  micLabel: "Tell us what happened",
   languageLabel: "Choose language",
 
-  starting: "Starting...",
-  listening: "Listening...",
-  thinking: "Understanding...",
-  tapWhenDone: "Tap again when you have finished",
-  micStop: "Done",
-  typeInstead: "Type instead",
-  typePlaceholder: "Write here, the way you would say it",
-  send: "Send",
-  cancel: "Cancel",
-
-  notHeard: "We could not hear anything. Please speak again.",
-  networkError: "The connection has a problem. Please try again in a moment.",
-  loadError: "The case could not be opened.",
   retry: "Try again",
-  loading: "Opening your case...",
-
-  tryExample: "Try an example story",
-  tabHaq: "Money",
   urgentTitle: "Most urgent now",
   timeLeft: "{time} left",
   clockExpired: "The deadline has passed",
   speakForMe: "Say this",
-  listen: "Listen",
   stop: "Stop",
-  soundOff: "Sound off",
-  voiceLive: "Live voice",
-  voiceDemo: "Demo voice",
-  you: "You",
   saathi: "Saathi",
   yes: "Yes",
   no: "No",
-  nextQuestion: "Next question",
-
+  owedTitle: "What the family may be owed",
   haqTotalLabel: "You may be owed",
   haqTotalAmount: "up to {amount}",
   haqTotalNote: "This is not a promise. Each card says what it depends on.",
@@ -63,12 +39,6 @@ export const en = {
   close: "Close",
   forTheDesk: "For the person at the desk",
 
-  stageHearing: "Writing down what you said...",
-  stageChecking: "Checking what you are owed...",
-  voiceFallback: "Backup on",
-  voiceFallbackNote: "A service did not respond, so a backup is being used.",
-  offline: "No internet. Try again once you are connected.",
-
   madad: "Help",
   madadTitle: "Help numbers",
   madadIntro: "These numbers are free and always open.",
@@ -76,29 +46,10 @@ export const en = {
   madadDisclaimer:
     "Haq Saathi gives information, not legal advice. For proper advice, call free legal aid on {number}.",
 
-  micHelpTitle: "The microphone needs permission",
-  micHelpSteps: "Tap the lock (🔒) in the address bar at the top, then set Microphone to Allow.",
-  micHelpTry: "Try mic again",
-  micHelpUnsupportedTitle: "Speaking does not work here",
-  micHelpUnsupportedSteps: "This browser cannot listen. Open it in Chrome, or type instead.",
-
   errorTitle: "Something went wrong",
   errorBody: "What you told us is safe. Please try again.",
   notFoundTitle: "This page was not found",
   notFoundBody: "The link may be old.",
   goHome: "Go to the start page",
-  flowLabel: "Speak with Wispr Flow",
-  flowPlaceholder:
-    "Hold your Wispr Flow shortcut and speak. The words appear here and send by themselves.",
-  flowSending: "Sending in a moment…",
-  flowWait: "Wait, let me edit",
-  flowHint: "Enter sends now · Shift + Enter for a new line",
-  flowWaiting: "Will send after the reply",
-  viaFlow: "via Wispr Flow",
-  micSmall: "Use the microphone",
-  caseLiveTitle: "New case",
-  caseVictim: "Victim: {name}",
-  showEarlier: "Show the whole conversation ({n})",
-  hideEarlier: "Show only the latest",
   notForCase: "Not for this case ({n})",
 } as const satisfies Messages;

@@ -90,7 +90,7 @@ export function SpeakForMe({
           <button
             type="button"
             onClick={() =>
-              playing ? speaker.stop() : speaker.play(key, { text, language: script.language })
+              playing ? speaker.stop() : speaker.play(key, text, script.language)
             }
             aria-pressed={playing}
             className="press bg-primary flex min-h-16 w-full items-center justify-center gap-3 rounded-2xl text-2xl font-bold text-white"

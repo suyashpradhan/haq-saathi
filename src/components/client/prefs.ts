@@ -4,7 +4,7 @@ import { useCallback, useEffect, useSyncExternalStore } from "react";
 import { DEFAULT_UI_LANGUAGE, UI_LANGUAGES, type UiLanguage } from "@/i18n";
 
 const EVENT = "haq:prefs";
-const KEYS = { lang: "haq.uiLanguage", muted: "haq.muted" } as const;
+const KEYS = { lang: "haq.uiLanguage" } as const;
 
 function subscribe(onChange: () => void) {
   window.addEventListener(EVENT, onChange);
@@ -43,13 +43,4 @@ export function useUiLanguage(): [UiLanguage, (lang: UiLanguage) => void] {
     document.documentElement.lang = lang;
   }, [lang]);
   return [lang, useCallback((l: UiLanguage) => write(KEYS.lang, l), [])];
-}
-
-export function useMuted(): [boolean, (muted: boolean) => void] {
-  const muted = useSyncExternalStore(
-    subscribe,
-    () => read(KEYS.muted) === "1",
-    () => false,
-  );
-  return [muted, useCallback((m: boolean) => write(KEYS.muted, m ? "1" : "0"), [])];
 }

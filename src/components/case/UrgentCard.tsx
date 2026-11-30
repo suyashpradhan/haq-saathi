@@ -3,7 +3,7 @@
 import type { Language } from "@/domain/language";
 import type { Messages, UiLanguage } from "@/i18n";
 import { t } from "@/i18n";
-import { timeLeftText } from "@/reply/templates";
+import { timeLeftText } from "@/i18n/timeLeft";
 import type { Clock, UrgentAction } from "@/rules/types";
 import { ClockIcon } from "../ui/icons";
 

@@ -2,41 +2,22 @@ import type { CaseState } from "@/domain/caseState";
 import type { FactPatch } from "@/domain/events";
 import type { FactKey } from "@/domain/facts";
 import type { Language } from "@/domain/language";
-import type { LLM, LlmError } from "@/providers/llm";
 import { matchStory } from "./matcher";
-import { buildExtractorUser, EXTRACTOR_SYSTEM } from "./prompts";
-import { ExtractorOutput, toFactPatches, type DistressLevel, type DroppedFact } from "./schema";
+import { toFactPatches, type DroppedFact } from "./schema";
 
 export type ExtractionInput = {
   /** Already redacted. */
   utterance: string;
   state: CaseState;
   now: Date;
-  turnId: string;
-  fixtureKey?: string;
 };
 
-export type Extraction =
-  | {
-      ok: true;
-      patches: FactPatch[];
-      userSaidUnknown: FactKey[];
-      language: Language;
-      distressLevel: DistressLevel;
-      dropped: DroppedFact[];
-    }
-  | { ok: false; error: LlmError };
-
-/** Facts as the extractor needs them: value, status and confidence, no provenance noise. */
-export function caseStateForPrompt(state: CaseState): string {
-  const facts = Object.fromEntries(
-    Object.entries(state.facts).map(([key, fact]) => [
-      key,
-      { value: fact.value, status: fact.status, confidence: fact.confidence },
-    ]),
-  );
-  return JSON.stringify(facts);
-}
+export type Extraction = {
+  patches: FactPatch[];
+  userSaidUnknown: FactKey[];
+  language: Language;
+  dropped: DroppedFact[];
+};
 
 const PAST_TIMES = new Set<FactKey>(["accidentTime", "hospitalAdmissionTime"]);
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -99,30 +80,13 @@ export function istIso(date: Date): string {
   return `${shifted.toISOString().slice(0, 19)}+05:30`;
 }
 
-export async function extractFacts(llm: LLM, input: ExtractionInput): Promise<Extraction> {
-  // No model key: plain word rules understand the common phrases.
-  const result =
-    llm.name === "fixture"
-      ? { ok: true as const, value: matchStory(input.utterance, input.state, input.now) }
-      : await llm.json(
-          {
-            task: "extract",
-            system: EXTRACTOR_SYSTEM,
-            user: buildExtractorUser({
-              nowIso: istIso(input.now),
-              pendingFactKey: input.state.pendingQuestion?.factKey ?? null,
-              caseStateJson: caseStateForPrompt(input.state),
-              turnId: input.turnId,
-              redactedTranscript: input.utterance,
-            }),
-            maxTokens: 2_000,
-            ...(input.fixtureKey ? { fixtureKey: input.fixtureKey } : {}),
-          },
-          ExtractorOutput,
-        );
-  if (!result.ok) return { ok: false, error: result.error };
-
-  const { patches: raw, dropped } = toFactPatches(result.value, input.utterance);
+/**
+ * Facts from what the family wrote, each with the exact words it came from.
+ * A deterministic word matcher: no AI, no key, and it never guesses.
+ */
+export function extractFacts(input: ExtractionInput): Extraction {
+  const matched = matchStory(input.utterance, input.state, input.now);
+  const { patches: raw, dropped } = toFactPatches(matched, input.utterance);
   const patches = partialNeedsNumber(
     afterAccident(
       raw.map((p) => pastOnly(p, input.now)),
@@ -132,15 +96,8 @@ export async function extractFacts(llm: LLM, input: ExtractionInput): Promise<Ex
     input.state,
   );
   // "Nahi pata" only counts for facts we do not already have.
-  const userSaidUnknown = result.value.userSaidUnknown.filter(
+  const userSaidUnknown = matched.userSaidUnknown.filter(
     (key) => !patches.some((p) => p.key === key),
   );
-  return {
-    ok: true,
-    patches,
-    userSaidUnknown,
-    language: result.value.language,
-    distressLevel: result.value.distressLevel,
-    dropped,
-  };
+  return { patches, userSaidUnknown, language: matched.language, dropped };
 }

@@ -33,7 +33,7 @@ Design for the family first: if a feature needs reading a paragraph or filling a
 
 ## 3. What the product does (six parts, all voice-first)
 
-**Round 2 prototype scope (user decision, 30 Nov 2026):** the app ships ONE flow: tell (parts 1-2) -> what is owed (part 3) -> what to say (part 4), plus a keyless "Try an example story" button. Parts 5 (witness) and 6 (papers + diary), the side panels/tabs and the auto-playing demo replay were removed from the code; they come back in the finale build (2-12 Dec) if selected. Do not re-add them without asking.
+**Round 2 prototype scope (user decision, 30 Nov 2026, final):** the app is ONE page with two states: (a) a box to write what happened, plus "Use an example story"; (b) the result: "Most urgent now" with "Say this", then what the family may be owed. It is keyless only: no AI model, no speech services, no database, no API keys, no `.env`; everything runs in the browser through `src/check/checkStory.ts`. Removed for now (back in the finale build, 2-12 Dec, if selected): speaking instead of typing, the follow-up question engine and chat (part 2), witness (5), papers + diary (6), Sarvam/Anthropic/OpenAI providers, SQLite. Do not re-add them without asking. Parts 1-6 below describe the full product.
 
 1. **Bolo kya hua (Corridor intake)**: user presses one big mic button and tells the story in any language. Live transcript. An LLM extracts structured facts into a typed CaseState. Every fact keeps the exact sentence it came from.
 2. **Agla sawaal (Next-question engine)**: the app asks, out loud, only the one missing fact that changes the most money or the most urgent deadline. Example: "Truck ka number kisi ne dekha?" Yes/no questions get big Haan/Nahi buttons as well as voice.
@@ -68,8 +68,8 @@ Status rules:
 1. **The LLM never decides money, eligibility, or deadlines.** LLMs do three things only: extract facts from speech, phrase questions/replies in the user's language, translate. Everything numeric comes from `src/rules`.
 2. **Facts have provenance.** Every fact in CaseState stores: value, confidence (0-1), sourceTurnId, sourceQuote (exact words), status (`heard` | `confirmed` | `conflicting`). Low-confidence facts that change money must be confirmed by the user (Haan/Nahi) before they move an entitlement to Pakka.
 3. **Never invent.** If the user did not say it, it is unknown. No guessing ages, times, vehicle numbers, or injuries.
-4. **Keyless mode is first-class.** With no API keys and no `.env`, `docker-compose up` must show the whole flow working. With no model key, a deterministic word matcher (`src/extraction/matcher.ts`) extracts facts with exact quotes instead of the LLM, and replies use templates. "Try an example story" sends the CLAUDE.md section 10 story as an ordinary turn through the same pipeline.
-5. **Provider boundary.** Speech-to-text, LLM, and text-to-speech each sit behind an interface with at least two implementations (real + fallback/fixture). Missing keys never crash the app; they show a friendly "key not set, using the word matcher / browser voice" chip.
+4. **Keyless only (prototype).** With no keys and no `.env`, `docker-compose up` shows the whole flow. A deterministic word matcher (`src/extraction/matcher.ts`) extracts facts with exact quotes. "Use an example story" runs the section 10 story through the same function.
+5. **Provider boundary (finale build).** When speech and AI come back, speech-to-text, LLM and text-to-speech each sit behind an interface with a keyless fallback, and missing keys never crash the app.
 6. **Append-only event log.** Every turn, fact change, confirmation, recording, and generated document is an event. CaseState is derived from events. This gives an audit trail and makes replay for debugging trivial.
 7. **Not legal advice.** Every entitlement card links to its source and shows "Jaankari hai, kanooni salah nahi. Muft kanooni madad: 15100". Never help fabricate or exaggerate a claim. Witness audio is hashed and timestamped, never edited.
 8. **Privacy.** If Aadhaar, bank account, or card numbers are spoken, mask them in transcripts and never send them to the LLM unmasked (regex redaction before extraction).
@@ -77,63 +77,42 @@ Status rules:
 ## 6. Tech stack
 
 - Next.js (App Router) + React + TypeScript (strict), Tailwind CSS
-- Zod for every boundary (API input/output, LLM JSON, rules input)
-- SQLite via Drizzle ORM + better-sqlite3 (single file at `/data/haq.db`, Docker volume)
-- LLM: provider interface, implementations for Anthropic, OpenAI and Sarvam (`sarvam-105b`, same key as Sarvam voice), chosen by env `LLM_PROVIDER`; plus a keyless `fixture` provider (no model: the word matcher extracts, templates reply). Use structured JSON output validated by Zod, one retry on validation failure, then degrade gracefully.
-- Speech-to-text: Sarvam AI speech-to-text (handles Indian languages and code-mixing; check current Sarvam API docs for the model name and endpoint). Fallback: browser Web Speech API (hi-IN / en-IN / kn-IN).
-- Text-to-speech: Sarvam AI text-to-speech. Fallback: recorded Sarvam clips in `public/voice/` (made with `VOICE_RECORD=1`), then browser `speechSynthesis`.
+- Zod for every boundary (events, fact values)
+- No database, no API keys, no AI in the prototype: the check runs in the browser. Read-aloud uses the browser's own `speechSynthesis`.
+- Finale build (not in the code now): Sarvam speech-to-text/text-to-speech and an LLM behind provider interfaces, SQLite event store.
 - No automated tests: this is a demo prototype (user decision, 29 Nov 2026). Verify by running the app. `npm run check` = typecheck + lint.
 - Single Docker service, multi-stage build, Node 22 LTS, port 3000.
-
-Environment (all optional):
-```
-LLM_PROVIDER=anthropic|openai|sarvam|fixture   (default: first key set; fixture when no key)
-ANTHROPIC_API_KEY=
-OPENAI_API_KEY=
-SARVAM_API_KEY=
-```
 
 ## 7. Folder structure
 
 ```
 src/
-  app/                    Next.js routes and API routes
-    page.tsx              Landing: one line, "Start, just speak", "Try an example story"
-    case/[id]/            The case screen: one column, one flow
-    api/transcribe/       audio -> transcript (provider)
-    api/turn/             transcript -> extract -> merge -> rules -> plan -> reply
-    api/confirm/          a Haan/Nahi tap on a fact
-    api/tts/              text -> audio (provider)
+  app/                    Next.js routes: page.tsx (the one page), api/health (Docker probe)
+  check/checkStory.ts     story -> redact -> word matcher -> events -> CaseState -> rules
   domain/                 CaseState, Fact, Event types (Zod), event reducer
-  extraction/             LLM extraction prompts + parsers + redaction + keyless word matcher
-  rules/                  entitlements.ts, clocks.ts, evaluate.ts (pure functions, no I/O)
-  planner/                next-question selection (value of information)
-  reply/                  reply composer (LLM phrasing, templated facts)
-  scripts/                speak-for-me script templates per situation
-  providers/              stt/, llm/, tts/ with real + fallback implementations
-  db/                     drizzle schema, event store
-  i18n/                   hi, en, kn strings
-  components/             UI components
-docs/                     ARCHITECTURE.md, PROMPTS.md
+  extraction/             redaction, the keyless word matcher, parsing to FactPatch[]
+  rules/                  entitlements.ts, clocks.ts, evaluate.ts, actions.ts (pure, no I/O)
+  scripts/                "Say this" script templates per situation
+  i18n/                   en and hi strings
+  components/home/        the page: StoryForm (screen one), Result (screen two)
+  components/case/        UrgentCard, HaqTab + EntitlementCard, SpeakForMe
+docs/                     ARCHITECTURE.md, pitch-deck.pdf (source in docs/deck), video-script.md
 ```
 
-## 8. The turn loop (core pipeline)
+## 8. The pipeline
+
+Prototype (one pure function, `checkStory`):
 
 ```
-audio blob
- -> STT provider -> { text, language, confidence }
+story text
  -> redact sensitive numbers
- -> extraction LLM (PROMPTS.md: EXTRACTOR) -> FactPatch[] (Zod-validated)
- -> event store: append TurnEvent + FactEvents
- -> reducer -> CaseState
- -> rules.evaluate(CaseState, now) -> { entitlements[], clocks[], missingFacts[] }
- -> planner.next(missingFacts, entitlements, clocks) -> { factKey, why, urgency }
- -> reply LLM (PROMPTS.md: REPLY) with locked facts -> short reply in user language
- -> TTS provider -> audio
- -> UI updates (urgent action card, entitlements, transcript, question)
+ -> word matcher -> FactPatch[] (each with its exact quote)
+ -> events (CaseCreated, TurnRecorded, FactsPatched) -> reducer -> CaseState
+ -> rules.evaluate(CaseState, now) -> { entitlements[], clocks[], actions[] }
+ -> UI: most urgent action + "Say this" script, entitlement list
 ```
 
-Planner scoring: for each missing fact, score = (max rupee amount it can unlock or rule out, normalised) x urgency weight (clock expiring soon = high) x askability (can the relative know this right now). Ask exactly one question per turn. Never ask something already answered.
+Finale build: the same core, plus speech-to-text in front, an LLM extractor, one follow-up question per turn chosen by value of information (score = rupees it can unlock or rule out x urgency x askability), a short spoken reply, and a stored event log.
 
 Core facts the extractor targets:
 accidentTime, hospitalAdmissionTime, accidentPlace (city, area, state), victimName, victimAge, victimRole (driver | pillion | passenger | pedestrian | cyclist), victimVehicleType, victimIsRegisteredOwner, victimHasValidLicence, offendingVehicleIdentified (yes | no | partial), offendingVehicleDescription, offendingVehicleNumber (partial allowed), injurySeverity (minor | grievous | life_threatening | death), permanentDisabilityKnown, hospitalName, hospitalIsDesignated, firFiled, firNumber, policeStation, policeConfirmationDone, victimHasBankAccount, pmsbyDebitSeen, victimVehicleInsured, reporterRelation, preferredLanguage.
@@ -142,25 +121,22 @@ accidentTime, hospitalAdmissionTime, accidentPlace (city, area, state), victimNa
 
 The user is scared and not tech-savvy. Every screen must pass this test: a 55-year-old who has never used an app like this can do the main thing within 5 seconds without reading.
 
-- **Landing page first.** `/` is one screen: one line about the problem, "Start, just speak" and "Try an example story".
-- **Laptop (>=1024px): a two-pane web layout (user decision, 30 Nov 2026).** Left pane: the conversation and the next question, with the Wispr Flow box pinned at the bottom. Right pane: "Most urgent now" (with "Say this") and the list of what the family may be owed; before anyone speaks, a "How this works" guide with "Try an example story". Each pane scrolls on its own. Visual reference: Linear / Stripe (white surfaces, thin grey borders, little colour, compact lists).
-- **Phone: one column.** The urgent card, the latest exchange and the question, then what is owed; the big mic (with "Type instead") docked at the bottom. No tabs, no side panels.
-- **Wispr Flow is the main input on a laptop.** A dictation box that Flow types into: text that arrives in bulk (Flow, paste, phone dictation) sends itself after 2s still, with "Sending…" and a "Wait, let me edit" button; typed text waits for Enter. Logged as input mode `flow`. The mic stays as a smaller second option.
-- **Talk, don't type.** No forms anywhere.
-- **Replies can be heard.** Replies auto-play after each turn (respect browser autoplay: start after first user tap); the latest reply has one "Play reply" button and "Say this" has its own play button. No speaker icons on every card (user decision, 30 Nov 2026).
+- **One page, two states.** First: a headline, one sentence, one box ("What happened?") with a hint about what to mention, one button, and "Use an example story". Then: "Most urgent now" with "Say this", and the list of what the family may be owed, with "Edit the story" to go back. Same single column on a phone and a laptop (max width about 768px). Visual reference: Linear / Stripe (white surfaces, thin grey borders, little colour, compact lists).
+- **Wispr Flow works in the box.** Flow types into any text field, so dictating into the story box needs nothing special.
+- **No forms.** One free-text box, nothing else to fill in.
+- **"Say this" can be heard.** Its play button reads the words aloud with the browser voice.
 - **Plain words first, legal names second.** Card title: "Muft ilaaj Rs 1.5 lakh tak". Small grey line under it: "PM-RAHAT scheme". Never show section numbers as the headline.
 - **Money in Indian format:** Rs 1,50,000 or "1.5 lakh". Use the ₹ symbol.
 - **Urgent action always on top.** A sticky red/amber card "Abhi sabse zaroori" with a countdown (e.g., "Police confirmation: 19 ghante bache") and one button: "Ye boliye" (opens the script).
 - **Three status colours only:** green Pakka, amber Ho sakta hai, grey Lagu nahi. Each with an icon and a word, never colour alone.
 - **Calm and readable, web-app sized:** 16px root, 15px body text, 16-18px headings in the app (bigger only on the landing hero and in "Say this"), tap targets at least 48px on phones (40px on a laptop), high contrast, no tiny grey text for anything important. Works at 360px wide and at 1440px.
 - **Speak-for-me mode:** full-screen, black text on white, 32px+, one big "Sunaiye" (play) button, and the same text in English below for the desk person.
-- **Confirmation by voice or two buttons:** "Haan" (green) and "Nahi" (grey), 56px tall, side by side.
-- **Gentle states:** "Sun rahe hain..." while recording (pulsing mic + live waveform), "Samajh rahe hain..." while processing, friendly retry on errors. Never show a stack trace or raw JSON.
+- **Gentle states:** if the story has too few details, say so kindly and suggest what to add. Never show a stack trace or raw JSON.
 - **Language:** UI strings in English by default with a Hindi (Devanagari) toggle; replies in the language the user spoke. Kannada supported for speech.
 - **Calm tone in copy:** short sentences, no jargon, no blame, no fear words. One emotional line only at the start: "Aap akele nahi hain. Ek ek karke samjhte hain."
 - **Visual style:** a plain, clean web-app look: calm, trustworthy. Light grey background, white surfaces, one deep teal primary, status colours as above. No national emblem, tricolour, ministry names or government branding; the header says "Independent information service · Not a government website". Rounded cards, soft shadows. Use a Devanagari-friendly font (Noto Sans Devanagari) alongside Inter. No stock photos, no illustrations of accidents.
 
-## 10. Example case (the "Try an example story" button and the video)
+## 10. Example case (the "Use an example story" button and the video)
 
 Bengaluru. Ramesh Kumar, 34, delivery rider, owns and rides his own insured two-wheeler, has a valid licence. Hit from behind by a white truck at about 9:40 PM on Hosur Road; the truck did not stop. Admitted to a hospital at about 12:30 AM (under 3 hours later). Fractured leg (grievous hurt), not life-threatening. Wife Sunita speaks Hinglish. A tea-stall owner saw a white truck whose number started with "KA 05". No FIR yet. Has an SBI account; Sunita is not sure about the Rs 20 debit.
 
@@ -175,9 +151,8 @@ Expected outcome: PM-RAHAT Pakka (clock: police confirmation within 24h); hit-an
 - Pitch deck PDF (text-first).
 - Build hands-free using Wispr Flow where possible.
 
-## 12. Definition of done (v1)
+## 12. Definition of done (prototype)
 
-- Fresh clone + `docker-compose up` (no `.env`) -> open http://localhost:3000 -> "Try an example story" shows the Ramesh case's urgent step, entitlements, clocks and "Say this" script, with zero keys. A judge's own typed story gets real facts from the word matcher.
-- With keys set, a real spoken story in Hindi/Hinglish produces correct facts and entitlements.
+- Fresh clone + `docker-compose up` (no `.env`) -> open http://localhost:3000 -> "Use an example story" shows the Ramesh case's urgent step, "Say this" script and entitlements. A judge's own typed story gets real facts from the word matcher.
 - `npm run check` passes (typecheck + lint). No test suite.
-- No console errors, Lighthouse accessibility 90+ on the case screen.
+- No console errors.

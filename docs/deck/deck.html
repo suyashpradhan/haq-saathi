@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Haq Saathi · pitch deck · team Suyash9</title>
+<style>
+  @page { size: 1600px 900px; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --paper: #f6f3ec;
+    --ink: #1b1b1a;
+    --soft: #5d5a54;
+    --rule: #d8d2c5;
+    --accent: #b4441a;
+    --serif: "Charter", "Iowan Old Style", Georgia, serif;
+    --sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  }
+  html, body { background: #ddd; }
+  body { font-family: var(--sans); color: var(--ink); -webkit-font-smoothing: antialiased; }
+  .slide {
+    width: 1600px; height: 900px; background: var(--paper);
+    position: relative; overflow: hidden;
+    padding: 88px 104px 96px;
+    page-break-after: always; break-after: page;
+    margin: 0 auto 24px;
+  }
+  @media print { .slide { margin: 0; } html, body { background: var(--paper); } }
+  .kicker {
+    font-size: 17px; letter-spacing: .02em; color: var(--soft);
+    display: flex; gap: 14px; align-items: baseline;
+  }
+  .kicker b { color: var(--accent); font-weight: 600; }
+  .folio {
+    position: absolute; bottom: 44px; left: 104px; right: 104px;
+    display: flex; justify-content: space-between;
+    font-size: 15px; color: var(--soft);
+    border-top: 1px solid var(--rule); padding-top: 14px;
+  }
+  h1, h2 { font-family: var(--serif); font-weight: 400; letter-spacing: -.01em; }
+  h2 { font-size: 56px; line-height: 1.08; margin-top: 26px; max-width: 1150px; }
+  p { font-size: 24px; line-height: 1.45; }
+  .soft { color: var(--soft); }
+  .src { font-size: 14px; color: var(--soft); line-height: 1.4; }
+  .accent { color: var(--accent); }
+  em { font-style: italic; }
+
+  /* 1. title */
+  .title h1 { font-size: 132px; line-height: 1; margin-top: 150px; }
+  .title .dev { font-family: "Kohinoor Devanagari", "Devanagari Sangam MN", var(--serif); font-size: 44px; color: var(--soft); margin-top: 18px; }
+  .title .line { font-family: var(--serif); font-size: 40px; line-height: 1.25; max-width: 1050px; margin-top: 56px; }
+
+  /* 2. story */
+  .story { display: grid; grid-template-columns: 1fr 520px; gap: 80px; margin-top: 48px; }
+  .times { border-left: 2px solid var(--ink); padding-left: 32px; }
+  .times div { margin-bottom: 26px; }
+  .times .t { font-family: var(--serif); font-size: 30px; }
+  .times p { font-size: 22px; }
+  .unsaid { background: #fff; border: 1px solid var(--rule); padding: 36px 36px 30px; align-self: start; }
+  .unsaid h3 { font-size: 15px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); font-weight: 600; margin-bottom: 18px; }
+  .unsaid li { font-size: 21px; line-height: 1.4; list-style: none; padding: 12px 0; border-top: 1px solid var(--rule); }
+  .unsaid li:first-child { border-top: 0; padding-top: 0; }
+
+  /* 3. numbers */
+  .nums { display: grid; grid-template-columns: 1fr 1fr; gap: 0 96px; margin-top: 44px; }
+  .num { border-top: 1px solid var(--ink); padding: 22px 0 30px; }
+  .num .big { font-family: var(--serif); font-size: 76px; line-height: 1; }
+  .num .big small { font-size: 34px; color: var(--soft); }
+  .num p { font-size: 22px; margin-top: 12px; max-width: 560px; }
+  .num .src { margin-top: 10px; }
+
+  /* 4. rules table */
+  table { border-collapse: collapse; width: 100%; margin-top: 36px; }
+  th { text-align: left; font-size: 14px; letter-spacing: .08em; text-transform: uppercase; color: var(--soft); font-weight: 600; padding: 0 20px 12px 0; border-bottom: 1px solid var(--ink); }
+  td { font-size: 20px; line-height: 1.3; padding: 10px 20px 10px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  td.name { font-family: var(--serif); font-size: 23px; width: 360px; }
+  td.name span { display: block; font-family: var(--sans); font-size: 14px; color: var(--soft); margin-top: 3px; }
+  td.office { color: var(--soft); width: 380px; }
+
+  /* 5. timeline */
+  .line5 { position: relative; margin-top: 70px; height: 260px; }
+  .line5 .bar { position: absolute; top: 24px; left: 0; right: 0; height: 2px; background: var(--ink); }
+  .mark { position: absolute; top: 0; width: 300px; }
+  .mark .dot { width: 14px; height: 14px; border-radius: 50%; background: var(--ink); margin-top: 18px; }
+  .mark.hot .dot { background: var(--accent); }
+  .mark .when { font-family: var(--serif); font-size: 30px; margin-top: 22px; }
+  .mark.hot .when { color: var(--accent); }
+  .mark p { font-size: 19px; line-height: 1.38; margin-top: 8px; }
+  .proof { display: grid; grid-template-columns: 300px 1fr; gap: 48px; border-top: 1px solid var(--rule); padding-top: 28px; margin-top: 6px; }
+  .proof .big { font-family: var(--serif); font-size: 72px; line-height: 1; }
+
+  /* 6. product */
+  .prod { display: grid; grid-template-columns: 1fr 640px; gap: 64px; }
+  .steps { margin-top: 40px; }
+  .steps div { display: grid; grid-template-columns: 52px 1fr; padding: 20px 0; border-top: 1px solid var(--rule); }
+  .steps .n { font-family: var(--serif); font-size: 34px; color: var(--accent); line-height: 1; }
+  .steps p { font-size: 23px; }
+  .steps p b { font-weight: 600; }
+  .shots { display: flex; gap: 28px; justify-content: flex-end; margin-top: -10px; }
+  .shots img { width: 300px; border: 1px solid var(--rule); box-shadow: 0 10px 30px rgba(0,0,0,.08); }
+  .shots figure figcaption { font-size: 14px; color: var(--soft); margin-top: 10px; }
+
+  /* 7. trust */
+  .flow { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 52px; border-top: 1px solid var(--ink); }
+  .flow div { padding: 24px 28px 0 0; }
+  .flow .h { font-family: var(--serif); font-size: 30px; }
+  .flow p { font-size: 19px; margin-top: 10px; line-height: 1.4; }
+  .flow .arrow { color: var(--soft); }
+  .status { display: flex; gap: 48px; margin-top: 64px; padding-top: 24px; border-top: 1px solid var(--rule); }
+  .status div { flex: 1; }
+  .status .w { font-weight: 600; font-size: 20px; }
+  .status p { font-size: 18px; margin-top: 6px; }
+
+  /* 8. users */
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 96px; margin-top: 52px; }
+  .two h3 { font-family: var(--serif); font-weight: 400; font-size: 34px; padding-bottom: 14px; border-bottom: 1px solid var(--ink); }
+  .two li { list-style: none; font-size: 22px; line-height: 1.4; padding: 13px 0; border-bottom: 1px solid var(--rule); }
+
+  /* 9. deps */
+  .deps td { font-size: 19px; }
+  .deps td.what { font-family: var(--serif); font-size: 22px; width: 420px; }
+  .deps td.what span { display: block; font-family: var(--sans); font-size: 14px; color: var(--soft); margin-top: 3px; }
+  .today { margin-top: 26px; font-family: var(--serif); font-size: 28px; }
+
+  /* 10. launch */
+  .phases { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 48px; margin-top: 46px; }
+  .phase { border-top: 2px solid var(--ink); padding-top: 18px; }
+  .phase.first { border-top-color: var(--accent); }
+  .phase .lbl { font-size: 14px; letter-spacing: .08em; text-transform: uppercase; color: var(--soft); font-weight: 600; }
+  .phase.first .lbl { color: var(--accent); }
+  .phase h3 { font-family: var(--serif); font-weight: 400; font-size: 30px; line-height: 1.15; margin-top: 10px; }
+  .phase p { font-size: 19px; margin-top: 12px; line-height: 1.42; }
+  .phase .measure { font-size: 17px; color: var(--soft); margin-top: 14px; }
+  .next { margin-top: 44px; padding-top: 20px; border-top: 1px solid var(--rule); display: grid; grid-template-columns: 1fr 1fr; gap: 64px; }
+  .next p { font-size: 19px; }
+</style>
+</head>
+<body>
+
+<!-- 1 -->
+<section class="slide title">
+  <div class="kicker"><b>Team Suyash9</b><span>Scaler x Wispr Flow hackathon, Round 2</span></div>
+  <h1>Haq Saathi</h1>
+  <div class="dev">हक़ साथी · a companion for what you are owed</div>
+  <p class="line">After a road accident in India, the law already owes the family money and protection. Most families never find out, and the first hours decide it.</p>
+  <div class="folio"><span>30 November 2026</span><span>github.com/suyashpradhan/haq-saathi</span></div>
+</section>
+
+<!-- 2 -->
+<section class="slide">
+  <div class="kicker"><b>01</b><span>One night in Bengaluru</span></div>
+  <h2>Sunita is in a hospital corridor at 1 AM. Nobody tells her what is already hers.</h2>
+  <div class="story">
+    <div class="times">
+      <div><span class="t">9:40 PM</span><p>A white truck hits her husband Ramesh, 34, a delivery rider, from behind on Hosur Road. The truck does not stop.</p></div>
+      <div><span class="t">12:30 AM</span><p>Ramesh is admitted with a fractured leg. Not life-threatening.</p></div>
+      <div><span class="t">Outside</span><p>A tea-stall owner saw the truck. He remembers the number started with "KA 05". No FIR has been filed.</p></div>
+    </div>
+    <div class="unsaid">
+      <h3>What nobody says to her</h3>
+      <ul>
+        <li>Treatment is free up to ₹1.5 lakh, but the police must confirm the case within 24 hours.</li>
+        <li>"KA 05" must go into the FIR today. It decides which compensation applies.</li>
+        <li>The tea-stall owner's name and number should be written down before he goes home.</li>
+        <li>She may be owed money under seven different rules.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="folio"><span>An example case we built to test the product. The people are not real; the rules are.</span><span>2</span></div>
+</section>
+
+<!-- 3 -->
+<section class="slide">
+  <div class="kicker"><b>02</b><span>The size of it</span></div>
+  <h2>The money exists. Families do not claim it.</h2>
+  <div class="nums">
+    <div class="num">
+      <div class="big">1.72 lakh <small>deaths</small></div>
+      <p>and 4.62 lakh people injured on Indian roads in 2023.</p>
+      <div class="src">MoRTH, Road Accidents in India 2023</div>
+    </div>
+    <div class="num">
+      <div class="big">67,387 <small>→</small> <span class="accent">205</span></div>
+      <p>hit-and-run accidents in 2022, against 205 claims under the hit-and-run scheme in 2022-23.</p>
+      <div class="src">Supreme Court, S. Rajaseekaran v. Union of India, January 2024</div>
+    </div>
+    <div class="num">
+      <div class="big">70%</div>
+      <p>of low-income households (and 63% of higher-income ones) do not know these compensation schemes exist.</p>
+      <div class="src">Crashfree India, January 2026, reported by IndiaSpend and The Wire</div>
+    </div>
+    <div class="num">
+      <div class="big">₹80,455 <small>crore</small></div>
+      <p>stuck in 1.05 million pending motor accident claims. The average claim takes 3.6 years.</p>
+      <div class="src">Crashfree India, January 2026</div>
+    </div>
+  </div>
+  <div class="folio"><span>Haq Saathi · team Suyash9</span><span>3</span></div>
+</section>
+
+<!-- 4 -->
+<section class="slide">
+  <div class="kicker"><b>03</b><span>Why it is hard</span></div>
+  <h2 style="max-width:1400px">Seven rules, six offices, and nobody joins them up.</h2>
+  <table>
+    <tr><th>What the family may get</th><th>How much</th><th>Who pays</th></tr>
+    <tr><td class="name">Free treatment<span>PM-RAHAT scheme</span></td><td>Cashless treatment up to ₹1,50,000, for 7 days</td><td class="office">Hospital, after police confirm</td></tr>
+    <tr><td class="name">Hit-and-run compensation<span>Hit and Run Motor Accidents Scheme 2022</span></td><td>₹50,000 for grievous hurt, ₹2,00,000 for death</td><td class="office">Sub-divisional officer (SDM, Tehsildar)</td></tr>
+    <tr><td class="name">No-fault compensation<span>Motor Vehicles Act, section 164</span></td><td>₹2,50,000 for grievous hurt, ₹5,00,000 for death</td><td class="office">Motor Accident Claims Tribunal</td></tr>
+    <tr><td class="name">Full compensation<span>Motor Vehicles Act, section 166</span></td><td>Decided by the tribunal</td><td class="office">Motor Accident Claims Tribunal</td></tr>
+    <tr><td class="name">Owner-driver accident cover<span>IRDAI compulsory personal accident cover</span></td><td>Up to ₹15,00,000 for death or permanent total disability</td><td class="office">The victim's own vehicle insurer</td></tr>
+    <tr><td class="name">₹20 bank insurance<span>PMSBY</span></td><td>₹2,00,000 for death or total disability, ₹1,00,000 partial</td><td class="office">The victim's bank</td></tr>
+    <tr><td class="name">Interim relief<span>Motor Vehicles Act, section 164A</span></td><td>Announced; not yet clear if it is running</td><td class="office">Insurer or tribunal</td></tr>
+  </table>
+  <div class="folio"><span>Each family qualifies for some of these, depending on facts like whether the vehicle was found.</span><span>4</span></div>
+</section>
+
+<!-- 5 -->
+<section class="slide">
+  <div class="kicker"><b>04</b><span>When it is lost</span></div>
+  <h2>Most of it is lost in the first hours, before the family has a single document.</h2>
+  <div class="line5">
+    <div class="bar"></div>
+    <div class="mark" style="left:0"><div class="dot"></div><div class="when">Hour 0</div><p>The accident. Witnesses are still there.</p></div>
+    <div class="mark hot" style="left:330px"><div class="dot"></div><div class="when">Within 24 h</div><p>Reach hospital, or free treatment is lost. Police must confirm within 24 or 48 hours.</p></div>
+    <div class="mark hot" style="left:680px"><div class="dot"></div><div class="when">The same day</div><p>An FIR that mentions any vehicle detail, and the witness's name and number.</p></div>
+    <div class="mark" style="left:1030px"><div class="dot"></div><div class="when">Within 1 month</div><p>Police send the accident report to the claims officer. Families rarely know to ask.</p></div>
+  </div>
+  <div class="proof">
+    <div class="big">22,481</div>
+    <p>victims had used free treatment by 31 July 2026. In Odisha, 58 cases were dropped because the police did not respond in time.<br><span class="src">Lok Sabha reply, July 2026</span></p>
+  </div>
+  <div class="folio"><span>Haq Saathi · team Suyash9</span><span>5</span></div>
+</section>
+
+<!-- 6 -->
+<section class="slide">
+  <div class="kicker"><b>05</b><span>What we built</span></div>
+  <div class="prod">
+    <div>
+      <h2>Tell it what happened. It tells you what to do first.</h2>
+      <div class="steps">
+        <div><span class="n">1</span><p><b>Write what happened</b>, in your own words: Hindi, English or a mix. Or dictate it with Wispr Flow.</p></div>
+        <div><span class="n">2</span><p><b>See the one thing to do now</b>, like "File the FIR today, and mention the partial number", with the exact words to say at the desk.</p></div>
+        <div><span class="n">3</span><p><b>See what the family may be owed</b>: each rule with its amount, deadline, who pays and its source.</p></div>
+      </div>
+    </div>
+    <div class="shots">
+      <figure><img src="../screenshots/phone.png" alt=""><figcaption>The result for Sunita's story</figcaption></figure>
+      <figure><img src="../screenshots/speak.png" alt=""><figcaption>"Say this": shown to the desk, read aloud</figcaption></figure>
+    </div>
+  </div>
+  <div class="folio"><span>The working prototype. Run it with docker-compose up, no keys needed.</span><span>6</span></div>
+</section>
+
+<!-- 7 -->
+<section class="slide">
+  <div class="kicker"><b>06</b><span>Why a family can trust it</span></div>
+  <h2>The money comes from written rules, never from an AI guess.</h2>
+  <div class="flow">
+    <div><span class="h">The story</span><p>Numbers like Aadhaar or bank accounts are masked first.</p></div>
+    <div><span class="h">The facts</span><p>Each fact keeps the exact words it came from. If it was not said, it stays unknown.</p></div>
+    <div><span class="h">The rules</span><p>Every amount and deadline is written down once, with its source and the date we checked it.</p></div>
+    <div><span class="h">The answer</span><p>What to do now, what to say, and what may be owed.</p></div>
+  </div>
+  <div class="status">
+    <div><span class="w">Confirmed</span><p>Every condition is met by what the family said.</p></div>
+    <div><span class="w">Possible</span><p>It depends on something not yet known. We say what would confirm it.</p></div>
+    <div><span class="w">Not applicable</span><p>A known fact rules it out. We say which one.</p></div>
+  </div>
+  <div class="folio"><span>Information, not legal advice. Every result points to free legal aid: 15100.</span><span>7</span></div>
+</section>
+
+<!-- 8 -->
+<section class="slide">
+  <div class="kicker"><b>07</b><span>Who it is for</span></div>
+  <h2>Built for the person in the corridor, and for the person sitting next to them.</h2>
+  <div class="two">
+    <div>
+      <h3>The relative</h3>
+      <ul>
+        <li>A wife, brother, son or friend, holding a phone with one hand free.</li>
+        <li>Scared and tired. May read Hindi better than English, or read neither well.</li>
+        <li>Has no FIR copy, no discharge summary, no passbook yet.</li>
+        <li>Needs one clear next step, not a list of laws.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>The helper</h3>
+      <ul>
+        <li>Paralegal volunteers of the District Legal Services Authority.</li>
+        <li>Help-desk staff at hospitals that take accident cases.</li>
+        <li>NGO caseworkers who sit with families.</li>
+        <li>On a laptop, they see the facts, the money and the sources at once.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="folio"><span>Haq Saathi · team Suyash9</span><span>8</span></div>
+</section>
+
+<!-- 9 -->
+<section class="slide deps">
+  <div class="kicker"><b>08</b><span>What we depend on</span></div>
+  <h2>If a service gets costly or shuts down, the family still gets an answer.</h2>
+  <table>
+    <tr><th>What we rely on</th><th>If it gets costly or stops</th></tr>
+    <tr><td class="what">Speech-to-text in Indian languages<span>Sarvam, in the full product</span></td><td>Typing, or the phone's own dictation. The prototype already works with typing alone.</td></tr>
+    <tr><td class="what">An AI model to read free-form stories<span>In the full product</span></td><td>The word matcher in today's prototype. It finds fewer facts, but the rules and amounts stay the same.</td></tr>
+    <tr><td class="what">Wispr Flow for dictation</td><td>Typing works exactly the same.</td></tr>
+    <tr><td class="what">Reading the script aloud</td><td>Already uses the browser's own voice. Free.</td></tr>
+    <tr><td class="what">Hosting</td><td>One small container with no database. Runs on any cheap server, or on a helper's laptop.</td></tr>
+    <tr><td class="what">The law itself</td><td>Rules change. Each one carries its source and last-checked date, we review them every month with legal aid, and unclear ones stay "Possible, verify".</td></tr>
+  </table>
+  <p class="today">Today the prototype has no paid dependency at all.</p>
+  <div class="folio"><span>Haq Saathi · team Suyash9</span><span>9</span></div>
+</section>
+
+<!-- 10 -->
+<section class="slide">
+  <div class="kicker"><b>09</b><span>How we launch</span></div>
+  <h2>Start in Bengaluru, with the people who already help families.</h2>
+  <div class="phases">
+    <div class="phase first">
+      <div class="lbl">First</div>
+      <h3>Legal aid volunteers in Bengaluru</h3>
+      <p>District Legal Services Authority paralegals already meet accident families. Haq Saathi turns one written story into the full checklist, in Hindi or English.</p>
+      <p class="measure">We count: FIRs that mention vehicle details, free-treatment registrations within 24 hours, claims started.</p>
+    </div>
+    <div class="phase">
+      <div class="lbl">Then</div>
+      <h3>Hospital help desks</h3>
+      <p>The desk where the family first arrives. One screen to show them, one script to read out.</p>
+    </div>
+    <div class="phase">
+      <div class="lbl">Later</div>
+      <h3>Kannada, more languages, more cities</h3>
+      <p>Through State Legal Services Authorities, one state at a time.</p>
+    </div>
+  </div>
+  <div class="next">
+    <p><b>If we are selected (2 to 12 December):</b> speaking instead of typing, one follow-up question at a time, recording a witness, and filling in the claim forms.</p>
+    <p class="soft">We have no partnerships yet. These are the people we will approach first.</p>
+  </div>
+  <div class="folio"><span>Information, not legal advice · Free legal aid 15100 · Emergency 112</span><span>github.com/suyashpradhan/haq-saathi</span></div>
+</section>
+
+</body>
+</html>
